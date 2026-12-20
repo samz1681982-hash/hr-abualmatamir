@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منظومة إدارة الموارد البشرية - الوحدة المحلية لمركز ومدينة أبو المطامير (النسخة السحابية المشتركة)</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --secondary: #0f766e;
+    --accent: #d97706;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); direction: rtl; }
+  #loginOverlay {
+    position: fixed; inset: 0; z-index: 99999;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0f766e 100%);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .login-card {
+    background: #ffffff; width: 100%; max-width: 440px; border-radius: 18px;
+    border: 4px solid #f59e0b; padding: 28px 24px; text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+  }
+  .login-card h2 { margin: 10px 0 6px; color: #1e3a8a; font-size: 20px; }
+  .login-card p { margin: 0 0 18px; color: #475569; font-size: 13.5px; line-height: 1.6; }
+  .login-input {
+    width: 100%; padding: 11px 14px; margin-bottom: 12px; border: 2px solid #cbd5e1;
+    border-radius: 10px; font-size: 14.5px; text-align: right;
+  }
+  .login-input:focus { border-color: #1e3a8a; outline: none; }
+  .top-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f766e 100%);
+    color: #fff; padding: 14px 25px; border-bottom: 5px solid #f59e0b;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2); position: relative;
+  }
+  .top-meta-bar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    background: rgba(255,255,255,0.12); padding: 6px 16px; border-radius: 20px;
+    font-size: 13.5px; font-weight: bold; color: #fde68a; margin-bottom: 12px;
+    border: 1px solid rgba(253,230,138,0.4);
+  }
+  .live-clock-pill {
+    background: #0f172a; color: #38bdf8; padding: 4px 14px; border-radius: 15px;
+    border: 1px solid #38bdf8; font-family: monospace; font-size: 13px;
+  }
+  .cloud-badge {
+    background: #064e3b; color: #a7f3d0; padding: 4px 12px; border-radius: 15px;
+    border: 1px solid #34d399; font-size: 12.5px; font-weight: bold;
+  }
+  .header-grid { display: flex; justify-content: space-between; align-items: center; gap: 15px; flex-wrap: wrap; }
+  .logo-box {
+    display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.1);
+    padding: 10px 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.25);
+  }
+  .emblem-circle {
+    width: 72px; height: 72px; border-radius: 50%; background: radial-gradient(circle, #fef3c7, #d97706);
+    color: #1e3a8a; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 11px; text-align: center; border: 3px solid #fff;
+    box-shadow: 0 0 12px rgba(245,158,11,0.7); overflow: hidden; flex-shrink: 0;
+  }
+  .title-center { text-align: center; flex: 1; }
+  .title-center h1 { margin: 0 0 6px; font-size: 22px; color: #fff; text-shadow: 1px 1px 3px rgba(0,0,0,0.4); }
+  .credits-box {
+    background: rgba(15,23,42,0.82); border: 1px solid #f59e0b; border-radius: 10px;
+    padding: 8px 16px; font-size: 13.5px; line-height: 1.7; display: inline-block; user-select: none;
+  }
+  .credits-box strong { color: #fcd34d; }
+  .owner-frame {
+    position: relative; width: 88px; height: 88px; border-radius: 50%;
+    background: linear-gradient(135deg, #15803d, #eab308, #15803d); padding: 4px;
+    display: flex; align-items: center; justify-content: center; box-shadow: 0 0 15px rgba(234,179,8,0.6);
+  }
+  .owner-inner {
+    width: 100%; height: 100%; border-radius: 50%; background: #1e293b;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: #fde68a; font-size: 11px; text-align: center; overflow: hidden;
+  }
+  .owner-inner img { width: 100%; height: 100%; object-fit: cover; }
+  .olive-badge {
+    position: absolute; bottom: -6px; background: #15803d; color: #fff;
+    font-size: 10px; padding: 2px 8px; border-radius: 10px; border: 1px solid #fde047; white-space: nowrap;
+  }
+  .marquee-wrap { background: #991b1b; color: #fff; padding: 8px 0; overflow: hidden; border-bottom: 3px solid #fbbf24; position: relative; }
+  .marquee-text { display: inline-block; white-space: nowrap; font-size: 16px; font-weight: bold; color: #fef08a; animation: slideLeftToRight 22s linear infinite; }
+  @keyframes slideLeftToRight { 0% { transform: translateX(-100%); } 100% { transform: translateX(100vw); } }
+  .container { max-width: 1440px; margin: 15px auto; padding: 0 15px; }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+    background: #fff; padding: 12px 18px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    margin-bottom: 15px; border: 1px solid var(--border);
+  }
+  .btn { padding: 8px 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s; }
+  .btn:hover { transform: translateY(-2px); opacity: 0.92; }
+  .btn-primary { background: #1e3a8a; color: #fff; }
+  .btn-success { background: #059669; color: #fff; }
+  .btn-warning { background: #d97706; color: #fff; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-info { background: #0284c7; color: #fff; }
+  .icons-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; margin-bottom: 20px; }
+  @media (max-width: 1100px) { .icons-grid { grid-template-columns: repeat(4, 1fr); } }
+  @media (max-width: 700px) { .icons-grid { grid-template-columns: repeat(2, 1fr); } }
+  .icon-card {
+    background: linear-gradient(145deg, #ffffff, #e0f2fe); border: 2px solid #7dd3fc; border-radius: 14px;
+    padding: 16px 10px; text-align: center; cursor: pointer; transition: all 0.25s ease;
+    box-shadow: 0 4px 10px rgba(14,116,144,0.08); display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 112px;
+  }
+  .icon-card:hover { transform: translateY(-4px); box-shadow: 0 8px 18px rgba(30,58,138,0.18); border-color: #1e3a8a; }
+  .icon-card .emoji { font-size: 30px; margin-bottom: 8px; }
+  .icon-card .label { font-size: 13.5px; font-weight: 800; color: #0f172a; line-height: 1.35; }
+  .card-danger-red { background: linear-gradient(145deg, #fee2e2, #ef4444) !important; border: 3px solid #991b1b !important; }
+  .card-danger-red .label { color: #ffffff !important; text-shadow: 1px 1px 2px #7f1d1d; }
+  .card-law-blue { background: linear-gradient(145deg, #dbeafe, #1d4ed8) !important; border: 3px solid #f59e0b !important; }
+  .card-law-blue .label { color: #ffffff !important; text-shadow: 1px 1px 2px #1e3a8a; }
+  .card-stats-green { background: linear-gradient(145deg, #d1fae5, #047857) !important; border: 3px solid #f59e0b !important; }
+  .card-stats-green .label { color: #ffffff !important; text-shadow: 1px 1px 2px #064e3b; }
+  .card-archive-gold { background: linear-gradient(145deg, #fef3c7, #f59e0b) !important; border: 3px solid #1e3a8a !important; }
+  .card-archive-gold .label { color: #1e3a8a !important; }
+  .panel { display: none; background: #fff; border-radius: 14px; padding: 20px; border: 2px solid #cbd5e1; box-shadow: 0 6px 20px rgba(0,0,0,0.08); margin-bottom: 20px; }
+  .panel.active { display: block; }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px; flex-wrap: wrap; gap: 10px; }
+  .panel-header h2 { margin: 0; color: #1e3a8a; font-size: 19px; }
+  .stats-boxes-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .stats-boxes-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+  @media (max-width: 900px) { .stats-boxes-4, .stats-boxes-3 { grid-template-columns: repeat(2, 1fr); } }
+  .stat-box { border-radius: 12px; padding: 14px; text-align: center; color: #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.12); transition: transform 0.2s; }
+  .stat-box.clickable { cursor: pointer; }
+  .stat-box.clickable:hover { transform: translateY(-3px); box-shadow: 0 6px 14px rgba(0,0,0,0.22); }
+  .stat-box h4 { margin: 0 0 6px; font-size: 14.5px; opacity: 0.98; }
+  .stat-box .num { font-size: 26px; font-weight: 900; }
+  .stat-box .sub { font-size: 12.5px; margin-top: 4px; opacity: 0.95; line-height: 1.5; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  th, td { border: 1px solid #94a3b8; padding: 7px 8px; text-align: center; }
+  th { background: #1e3a8a; color: #fff; font-weight: bold; position: sticky; top: 0; }
+  tr:nth-child(even) { background: #f8fafc; }
+  tr:hover { background: #e0f2fe; }
+  .table-wrap { max-height: 460px; overflow: auto; border: 1px solid #94a3b8; border-radius: 8px; }
+  .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 1000px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
+  .form-group { display: flex; flex-direction: column; }
+  .form-group label { font-size: 12.5px; font-weight: bold; margin-bottom: 4px; color: #334155; }
+  .form-group input, .form-group select, .form-group textarea { padding: 7px 10px; border: 1px solid #94a3b8; border-radius: 6px; font-size: 13px; }
+  .live-counters { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
+  .counter-card { background: #0f172a; color: #38bdf8; padding: 12px; border-radius: 10px; text-align: center; border: 2px solid #0284c7; }
+  .counter-card.retire { color: #fbbf24; border-color: #d97706; }
+  .counter-card .val { font-size: 15.5px; font-weight: 900; margin-top: 5px; font-family: monospace; }
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.78);
+    z-index: 9999; overflow-y: auto; padding: 18px;
+  }
+  .modal-card {
+    max-width: 1200px; margin: 15px auto; background: #ffffff; border-radius: 16px;
+    border: 3px solid #1e3a8a; padding: 22px; box-shadow: 0 15px 40px rgba(0,0,0,0.45);
+  }
+  .sec-title {
+    background: #eff6ff; color: #1e3a8a; padding: 7px 12px; border-right: 5px solid #1e3a8a;
+    font-weight: 900; margin: 16px 0 10px; border-radius: 4px; font-size: 14.5px;
+  }
+  .emp-link { color: #1d4ed8; font-weight: 800; cursor: pointer; text-decoration: underline; }
+  .emp-link:hover { color: #b45309; }
+  .pager-bar { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 12px; padding: 8px; background: #eff6ff; border-radius: 8px; }
+  @media print {
+    .no-print, .top-header, .marquee-wrap, .toolbar, .icons-grid, .pager-bar, #loginOverlay { display: none !important; }
+    .panel { display: block !important; border: none; box-shadow: none; }
+    @page { size: A4 landscape; margin: 10mm; }
+  }
+</style>
+</head>
+<body>
+
+<div id="loginOverlay">
+  <div class="login-card">
+    <div style="font-size:42px;">🏛️🔐</div>
+    <h2>منظومة الموارد البشرية — مركز أبو المطامير</h2>
+    <p>بوابة الدخول السحابية المؤمّنة لمدخلي البيانات المعتمدين<br><small style="color:#b45309; font-weight:bold;">إعداد وإشراف: أ / صبري علي محمود زايد</small></p>
+    <input type="email" id="loginEmail" class="login-input" placeholder="البريد الإلكتروني لمدخل البيانات">
+    <input type="password" id="loginPassword" class="login-input" placeholder="كلمة المرور" onkeyup="if(event.key==='Enter') handleCloudLogin()">
+    <button class="btn btn-primary" style="width:100%; justify-content:center; padding:11px; font-size:15px;" onclick="handleCloudLogin()">🔓 تسجيل الدخول إلى القاعدة السحابية</button>
+    <div id="loginErrorMsg" style="color:#dc2626; font-weight:bold; font-size:13px; margin-top:10px;"></div>
+  </div>
+</div>
+
+<div id="appMainWrapper" style="display:none;">
+<header class="top-header" id="protectedHeader">
+  <div class="top-meta-bar">
+    <span>قال رسول الله ﷺ: «إِنْ قَامَتِ السَّاعَةُ وَفِي يَدِ أَحَدِكُمْ فَسِيلَةٌ، فَإِنِ اسْتَطَاعَ أَنْ لَا تَقُومَ حَتَّى يَغْرِسَهَا فَلْيَغْرِسْهَا»</span>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <span class="cloud-badge" id="cloudSyncStatus">☁️ متصل بالسحابة</span>
+      <span class="live-clock-pill" id="liveClockPill">🕒 جاري تحميل الساعة...</span>
+      <button class="btn btn-danger" style="padding:3px 10px; font-size:12px;" onclick="handleCloudLogout()">🚪 خروج</button>
+    </div>
+  </div>
+  <div class="header-grid">
+    <div class="logo-box">
+      <div class="emblem-circle">محافظة<br>البحيرة<br>⭐</div>
+      <div>
+        <div style="font-size:15px; font-weight:bold; color:#fde68a;">محافظة البحيرة</div>
+        <div style="font-size:16px; font-weight:900;">الوحدة المحلية لمركز ومدينة أبو المطامير</div>
+        <div style="font-size:12px; color:#cbd5e1;">إدارة الموارد البشرية - المنظومة السحابية المشتركة</div>
+      </div>
+    </div>
+    <div class="title-center">
+      <h1>قاعدة بيانات الموارد البشرية والشئون الإدارية والقانونية</h1>
+      <div class="credits-box">
+        <div><strong>فكرة وإعداد وتوجيه وإشراف:</strong> أ / صبري علي محمود زايد <span style="font-size:12px; color:#e2e8f0;">(مراجع شئون عاملين بمجلس مدينة أبو المطامير – سابقاً)</span></div>
+        <div><strong>التنفيذ والبرمجة والدعم الفني والتقني:</strong> <span dir="ltr" style="color:#38bdf8; font-weight:bold;">Google Gemini</span> <span style="font-size:12px; color:#e2e8f0;">(الذكاء الاصطناعي)</span></div>
+      </div>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:center;">
+      <div class="owner-frame" title="أ / صبري علي محمود زايد">
+        <div class="owner-inner" id="ownerPhotoDisplay">
+          <span style="font-size:24px;">👤</span>
+          <span>أ/ صبري زايد</span>
+        </div>
+        <div class="olive-badge">🌿 غصنا الزيتون 🌿</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="marquee-wrap">
+  <div class="marquee-text">✨ إدارة الموارد البشرية برئاسة مركز ومدينة أبو المطامير ترحب بكم ✨</div>
+</div>
+
+<div class="container">
+  <div class="toolbar no-print">
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="showHome()">🏠 الواجهة الرئيسية (24 أيقونة)</button>
+      <button class="btn btn-success" onclick="openPanel('panelEmployees')">👥 سجل الموظفين والميزان (983)</button>
+      <button class="btn btn-success" style="background:#047857;" onclick="openEmployeeModal(-1)">➕ تسجيل موظف جديد</button>
+      <button class="btn btn-warning" onclick="openPanel('panelPaste')">📋 اللصق السريع من Access</button>
+      <button class="btn btn-info" onclick="openPanel('panelFilter')">🔍 الفرز التراكمي الشامل</button>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-warning" onclick="uploadLocalToCloud()" title="مزامنة ورفع البيانات المخزنة على هذا الجهاز إلى السحابة">☁️ رفع البيانات المحلية للسحابة</button>
+      <button class="btn btn-success" onclick="exportToExcel()">📥 تصدير إلى Excel</button>
+      <button class="btn btn-primary" onclick="window.print()">🖨️ طباعة الشاشة الحالية</button>
+    </div>
+  </div>
+
+  <div id="homeGrid" class="icons-grid no-print">
+    <div class="icon-card" onclick="openPanel('panelEmployees')"><div class="emoji">👥</div><div class="label">1. سجل البيانات الأساسية للموظفين</div></div>
+    <div class="icon-card card-archive-gold" onclick="openPanel('panelArchive')"><div class="emoji">🗄️</div><div class="label">2. غرفة الحفظ المركزية (الأرشيف الإلكتروني)</div></div>
+    <div class="icon-card card-stats-green" onclick="openPanel('panelStats')"><div class="emoji">📊</div><div class="label">3. البيان الإحصائي (الاستمارات الست والميزان)</div></div>
+    <div class="icon-card card-law-blue" onclick="openPanel('panelLaw')"><div class="emoji">📚</div><div class="label">4. المكتبة القانونية والتشريعات</div></div>
+    <div class="icon-card card-danger-red" onclick="openPanel('panelSub', 'الجزاءات والمحو')"><div class="emoji">⚖️</div><div class="label">5. سجل الجزاءات التأديبية والمحو</div></div>
+    <div class="icon-card" onclick="openPanel('panelPaperFile')"><div class="emoji">📁</div><div class="label">6. سجل الملف الورقي ومسوغات التعيين (17)</div></div>
+
+    <div class="icon-card" onclick="openPanel('panelOrgChart')"><div class="emoji">🏛️</div><div class="label">7. الهيكل التنظيمي المقترح لمركز أبو المطامير</div></div>
+    <div class="icon-card" onclick="openPanel('panelFilter')"><div class="emoji">🔍</div><div class="label">8. محرك الفرز التراكمي المتقاطع</div></div>
+    <div class="icon-card" onclick="openPanel('panelSub', 'الدرجات والترقيات')"><div class="emoji">🎖️</div><div class="label">9. سجل الدرجات المالية والترقيات</div></div>
+    <div class="icon-card" onclick="openPanel('panelSub', 'العلاوات التشجيعية والتميز')"><div class="emoji">💰</div><div class="label">10. العلاوات التشجيعية (5%) والتميز (7%)</div></div>
+    <div class="icon-card" onclick="openPanel('panelSub', 'تقارير الكفاية قرار 63')"><div class="emoji">📝</div><div class="label">11. تقارير تقويم الأداء (قرار 63/2019)</div></div>
+    <div class="icon-card" onclick="openPanel('panelSub', 'الذمة المالية')"><div class="emoji">🔐</div><div class="label">12. سجل إقرارات الذمة المالية (الدورة السداسية)</div></div>
+
+    <div class="icon-card" onclick="openPanel('panelSub', 'الإجازات الخاصة والاعتيادية')"><div class="emoji">🏖️</div><div class="label">13. سجل الإجازات الخاصة بدون مرتب والاعتيادية</div></div>
+    <div class="icon-card" onclick="openPanel('panelSub', 'الندب والإعارة والتكليف')"><div class="emoji">🔄</div><div class="label">14. سجل الندب للخارج والوافدين والإعارة</div></div>
+    <div class="icon-card" onclick="openPanel('panelSub', 'المؤهلات والتسوية')"><div class="emoji">🎓</div><div class="label">15. المؤهلات العلمية والتسوية أثناء الخدمة</div></div>
+    <div class="icon-card" onclick="openPanel('panelSub', 'ذوي الهمم نسبة 5%')"><div class="emoji">♿</div><div class="label">16. سجل ذوي الهمم (نسبة الـ 5%)</div></div>
+    <div class="icon-card" onclick="openPanel('panelSub', 'المحالون للمعاش وحالات الخروج')"><div class="emoji">🌅</div><div class="label">17. المحالون للمعاش وحالات الخروج منذ 2022</div></div>
+    <div class="icon-card" onclick="openPanel('panelSub', 'بيانات الأسرة والعائلين')"><div class="emoji">👨‍👩‍👧‍👦</div><div class="label">18. سجل بيانات الأسرة والمستفيدين</div></div>
+
+    <div class="icon-card" onclick="openPanel('panelSub', 'الدورات التدريبية')"><div class="emoji">🏫</div><div class="label">19. سجل الدورات التدريبية ومركز سقارة</div></div>
+    <div class="icon-card" onclick="openPanel('panelSub', 'التجنيد والاحتياط')"><div class="emoji">🪖</div><div class="label">20. سجل الموقف من التجنيد والاستدعاء</div></div>
+    <div class="icon-card" onclick="openPanel('panelSub', 'العهد الشخصية')"><div class="emoji">📦</div><div class="label">21. سجل العهد الشخصية وإخلاء الطرف</div></div>
+    <div class="icon-card" onclick="openPanel('panelSub', 'الحالة الصحية والقمسيون')"><div class="emoji">🏥</div><div class="label">22. القمسيون الطبي والأمراض المزمنة</div></div>
+    <div class="icon-card" onclick="openPanel('panelSub', 'الخطابات والمكاتبات الرسمية')"><div class="emoji">✉️</div><div class="label">23. مولد الخطابات والمكاتبات الرسمية</div></div>
+    <div class="icon-card" onclick="openPanel('panelPaste')"><div class="emoji">⚡</div><div class="label">24. استيراد ولصق البيانات من Access</div></div>
+  </div>
+  <!-- ========================================================= -->
+  <!-- 1. لوحة سجل البيانات الأساسية الشاملة (مطابقة لأعمدة Access) -->
+  <!-- ========================================================= -->
+  <div id="panelEmployees" class="panel">
+    <div class="panel-header">
+      <h2>👥 1. سجل البيانات الأساسية للموظفين وميزان القوة (983)</h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-success" onclick="openEmployeeModal(-1)">➕ تسجيل موظف جديد</button>
+        <button class="btn btn-primary" onclick="exportToExcel()">📥 تصدير كامل الأعمدة إلى Excel</button>
+        <button class="btn btn-danger" onclick="showHome()">✖ إغلاق</button>
+      </div>
+    </div>
+    <div class="stats-boxes-4">
+      <div class="stat-box" style="background:linear-gradient(135deg,#1e3a8a,#2563eb);">
+        <h4>إجمالي القوة المعتمدة (قابل للتعديل)</h4>
+        <div class="num" id="statTotalForce" contenteditable="true" onblur="saveCustomForce(this)">983</div>
+        <div class="sub">اضغط على الرقم لتعديله يدوياً</div>
+      </div>
+      <div class="stat-box" style="background:linear-gradient(135deg,#065f46,#059669);">
+        <h4>المسجلون الفعليون بالقاعدة</h4>
+        <div class="num" id="statRegistered">0</div>
+        <div class="sub">على رأس العمل: <span id="statActive">0</span></div>
+      </div>
+      <div class="stat-box" style="background:linear-gradient(135deg,#b45309,#d97706);">
+        <h4>إجازات خاصة / ندب / إعارة</h4>
+        <div class="num" id="statLeave">0</div>
+        <div class="sub">خارج القوة الفعلية مؤقتاً</div>
+      </div>
+      <div class="stat-box" style="background:linear-gradient(135deg,#991b1b,#dc2626);">
+        <h4>المحالون للمعاش / حالات الخروج</h4>
+        <div class="num" id="statRetired">0</div>
+        <div class="sub">تُقرأ تلقائياً من الرقم القومي</div>
+      </div>
+    </div>
+    <div class="toolbar no-print">
+      <input type="text" id="empSearchInput" placeholder="ابحث بالاسم أو الرقم القومي أو الرقم التأميني أو الوحدة..." onkeyup="resetAndRenderEmployees()" style="width:320px; padding:7px; border-radius:6px; border:1px solid #94a3b8;">
+      <select id="empUnitFilter" onchange="resetAndRenderEmployees()" style="padding:7px; border-radius:6px; border:1px solid #94a3b8;">
+        <option value="">-- كل الوحدات القروية والديوان --</option>
+        <option value="ديوان عام المركز">ديوان عام المركز</option>
+        <option value="الوحدة المحلية لقرية زاوية صقر">الوحدة المحلية لقرية زاوية صقر</option>
+        <option value="الوحدة المحلية لقرية النمرية">الوحدة المحلية لقرية النمرية</option>
+        <option value="الوحدة المحلية لقرية الناصر">الوحدة المحلية لقرية الناصر</option>
+        <option value="الوحدة المحلية لقرية كوم الفرج">الوحدة المحلية لقرية كوم الفرج</option>
+        <option value="الوحدة المحلية لقرية تروجي">الوحدة المحلية لقرية تروجي</option>
+        <option value="الوحدة المحلية لقرية المهدية">الوحدة المحلية لقرية المهدية</option>
+        <option value="الوحدة المحلية لقرية الصديق الجديدة">الوحدة المحلية لقرية الصديق الجديدة</option>
+        <option value="قطاع القرى الجديدة (الشجاعة - أبو العطا - آدم)">قطاع القرى الجديدة (الشجاعة - أبو العطا - آدم)</option>
+      </select>
+      <select id="empStatusFilter" onchange="resetAndRenderEmployees()" style="padding:7px; border-radius:6px; border:1px solid #94a3b8;">
+        <option value="">-- كل الحالات الوظيفية --</option>
+        <option value="على رأس العمل">على رأس العمل</option>
+        <option value="إجازة بدون مرتب">إجازة بدون مرتب</option>
+        <option value="منتدب للخارج">منتدب للخارج</option>
+        <option value="محال للمعاش">محال للمعاش</option>
+        <option value="متوفى">متوفى</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>م</th>
+            <th>الرقم القومي</th>
+            <th>اسم الموظف (اضغط لفتح البطاقة)</th>
+            <th>الميلاد والنوع</th>
+            <th>تاريخ التعيين واستلام العمل</th>
+            <th>جهة العمل والقرية</th>
+            <th>المجموعة الوظيفية والنوعية</th>
+            <th>المسمى الوظيفي</th>
+            <th>المؤهل الدراسي</th>
+            <th>الدرجة الحالية وتاريخها</th>
+            <th>آخر علاوتين تشجيعيتين</th>
+            <th>الرقم التأميني / الملف</th>
+            <th>محال للتأديبية</th>
+            <th>الحالة / سن المعاش</th>
+            <th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody id="employeesTbody"></tbody>
+      </table>
+    </div>
+    <div class="pager-bar no-print" id="empPagerBar"></div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 2. غرفة الحفظ المركزية (الأرشيف الإلكتروني) -->
+  <!-- ========================================================= -->
+  <div id="panelArchive" class="panel">
+    <div class="panel-header">
+      <h2>🗄️ 2. غرفة الحفظ المركزية (الأرشيف الإلكتروني للقرارات والملفات)</h2>
+      <button class="btn btn-danger" onclick="showHome()">✖ إغلاق</button>
+    </div>
+    <div class="form-grid" style="margin-bottom:12px;">
+      <div class="form-group"><label>رقم الملف / الصندوق</label><input type="text" id="archBoxNo" placeholder="مثال: دولاب 3 - رف 2"></div>
+      <div class="form-group"><label>اسم الموظف أو الموضوع</label><input type="text" id="archSubject" placeholder="اسم الموظف أو رقم القرار"></div>
+      <div class="form-group"><label>تصنيف الوثيقة</label>
+        <select id="archType">
+          <option value="قرار تعيين">قرار تعيين</option>
+          <option value="قرار ترقية">قرار ترقية</option>
+          <option value="قرار إجازة">قرار إجازة</option>
+          <option value="تحقيق وجزاء">تحقيق وجزاء</option>
+          <option value="ملف معاش">ملف معاش</option>
+        </select>
+      </div>
+      <div class="form-group"><label>تاريخ الأرشفة</label><input type="date" id="archDate"></div>
+    </div>
+    <button class="btn btn-success" onclick="addArchiveItem()">💾 حفظ في الأرشيف المركزي</button>
+    <div class="table-wrap" style="margin-top:12px;">
+      <table>
+        <thead><tr><th>م</th><th>موقع الحفظ</th><th>الموضوع / الموظف</th><th>التصنيف</th><th>التاريخ</th><th>حذف</th></tr></thead>
+        <tbody id="archiveTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 3. البيان الإحصائي (الاستمارات الست التفاعلية والميزان) -->
+  <!-- ========================================================= -->
+  <div id="panelStats" class="panel">
+    <div class="panel-header">
+      <h2>📊 3. البيان الإحصائي المجمع (اضغط على أي استمارة لعرض الجدول التفصيلي وطباعته)</h2>
+      <div>
+        <button class="btn btn-primary" onclick="window.print()">🖨️ طباعة البيان الإحصائي</button>
+        <button class="btn btn-danger" onclick="showHome()">✖ إغلاق</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <label><b>تاريخ حصر البيان الإحصائي:</b></label>
+      <input type="date" id="statsDateInput" onchange="renderStatsForms()">
+      <button class="btn btn-success" onclick="renderStatsForms()">🔄 تحديث الاستمارات فوراً</button>
+    </div>
+    <div id="statsFormsGrid" class="stats-boxes-3"></div>
+    <div id="statFormDetailBox" style="display:none; background:#f8fafc; border:2px solid #047857; border-radius:12px; padding:18px; margin-top:15px;"></div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 4. المكتبة القانونية الشاملة والتشريعات (تفاعلية) -->
+  <!-- ========================================================= -->
+  <div id="panelLaw" class="panel">
+    <div class="panel-header">
+      <h2>📚 4. المكتبة القانونية الشاملة (اضغط على أي بطاقة لقراءة المواد وطباعتها)</h2>
+      <button class="btn btn-danger" onclick="showHome()">✖ إغلاق</button>
+    </div>
+    <div class="stats-boxes-3">
+      <div class="stat-box clickable" onclick="openLawReader('law81')" style="background:#1e3a8a; text-align:right;">
+        <h4>📘 قانون الخدمة المدنية رقم 81 لسنة 2016 👆</h4>
+        <div class="sub">ينظم التعيين، الترقية، العلاوة التشجيعية (5%) والتميز العلمي (7%)، وموانع الترقية. <b>(اضغط للقراءة)</b></div>
+      </div>
+      <div class="stat-box clickable" onclick="openLawReader('exec1216')" style="background:#0f766e; text-align:right;">
+        <h4>📗 اللائحة التنفيذية رقم 1216 لسنة 2017 👆</h4>
+        <div class="sub">تحدد المدد البينية للترقية (3 سنوات) وشروط تقويم الأداء وضوابط محو الجزاءات. <b>(اضغط للقراءة)</b></div>
+      </div>
+      <div class="stat-box clickable" onclick="openLawReader('dec63')" style="background:#b45309; text-align:right;">
+        <h4>📙 قرار الجهاز المركزي رقم 63 لسنة 2019 👆</h4>
+        <div class="sub">الخاص بنماذج تقارير تقويم الأداء السنوية ومواعيد التظلم ولجان التظلمات. <b>(اضغط للقراءة)</b></div>
+      </div>
+      <div class="stat-box clickable" onclick="openLawReader('circ5')" style="background:#3730a3; text-align:right;">
+        <h4>📕 الكتاب الدوري 5 لسنة 2019 وفتاوى مجلس الدولة 👆</h4>
+        <div class="sub">ضوابط حساب المدد البينية للترقية، وإجازات رعاية الطفل ومرافقة الزوج. <b>(اضغط للقراءة)</b></div>
+      </div>
+      <div class="stat-box clickable" onclick="openLawReader('jobDesc')" style="background:#065f46; text-align:right;">
+        <h4>🗂️ بطاقات الوصف الوظيفي لمجالس المدن 👆</h4>
+        <div class="sub">توصيف وظائف: مدير الموارد البشرية، باحث شئون عاملين، رئيس وحدة، سكرتير وحدة، مهندس. <b>(اضغط للقراءة)</b></div>
+      </div>
+      <div class="stat-box clickable" onclick="openLawReader('penalties')" style="background:#7f1d1d; text-align:right;">
+        <h4>⚖️ جدول مدد محو الجزاءات التأديبية (مادة 67) 👆</h4>
+        <div class="sub">سنة للإنذار والخصم حتى 5 أيام — سنتان حتى 15 يوماً — 3 سنوات حتى 30 يوماً — 4 سنوات للأشد. <b>(اضغط للقراءة)</b></div>
+      </div>
+    </div>
+    <div id="lawReaderBox" style="display:none; background:#f8fafc; border:2px solid #1e3a8a; border-radius:12px; padding:20px; margin-top:15px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #cbd5e1; padding-bottom:10px; margin-bottom:12px;">
+        <h3 id="lawReaderTitle" style="margin:0; color:#1e3a8a;">عنوان القانون</h3>
+        <div>
+          <button class="btn btn-primary" onclick="window.print()">🖨️ طباعة المادة</button>
+          <button class="btn btn-danger" onclick="document.getElementById('lawReaderBox').style.display='none'">✖ إغلاق النص</button>
+        </div>
+      </div>
+      <div id="lawReaderBody" style="line-height:1.9; font-size:15px; color:#0f172a;"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 6. سجل الملف الورقي ومسوغات التعيين (17 مسوغاً) -->
+  <!-- ========================================================= -->
+  <div id="panelPaperFile" class="panel">
+    <div class="panel-header">
+      <h2>📁 6. سجل الملف الورقي ومسوغات التعيين (الـ 17 مسوغاً)</h2>
+      <button class="btn btn-danger" onclick="showHome()">✖ إغلاق</button>
+    </div>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:10px; background:#f8fafc; padding:15px; border-radius:10px; border:1px solid #cbd5e1;">
+      <div>✅ 1. بطاقة الرقم القومي سارية</div>
+      <div>✅ 2. شهادة الميلاد المميكنة</div>
+      <div>✅ 3. أصل المؤهل الدراسي</div>
+      <div>✅ 4. شهادة الموقف من التجنيد</div>
+      <div>✅ 5. صحيفة الحالة الجنائية (فيش)</div>
+      <div>✅ 6. قرار التعيين واستلام العمل</div>
+      <div>✅ 7. إقرار الذمة المالية الأول</div>
+      <div>✅ 8. كشف اللياقة الطبية (القمسيون)</div>
+      <div>✅ 9. إقرار الحالة الاجتماعية</div>
+      <div>✅ 10. استمارة 103 ع.ح (طلب الاستخدام)</div>
+      <div>✅ 11. إقرار عدم الفصل التأديبي</div>
+      <div>✅ 12. شهادة قيد مكتب العمل (كعب عمل)</div>
+      <div>✅ 13. الرقم التأميني (برنت تأمينات)</div>
+      <div>✅ 14. صور شخصية حديثة (4×6)</div>
+      <div>✅ 15. شهادة التأهيل (لذوي الهمم 5%)</div>
+      <div>✅ 16. محضر حلف اليمين القانونية</div>
+      <div>✅ 17. حافظة فهرس محتويات الملف</div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 7. الهيكل التنظيمي المقترح لمركز أبو المطامير -->
+  <!-- ========================================================= -->
+  <div id="panelOrgChart" class="panel">
+    <div class="panel-header">
+      <h2>🏛️ 7. الهيكل التنظيمي المقترح للوحدة المحلية لمركز ومدينة أبو المطامير</h2>
+      <button class="btn btn-danger" onclick="showHome()">✖ إغلاق</button>
+    </div>
+    <div style="text-align:center; padding:20px; background:#f8fafc; border-radius:12px; border:1px solid #cbd5e1;">
+      <div style="background:#1e3a8a; color:#fff; padding:12px 24px; border-radius:8px; display:inline-block; font-weight:bold;">رئيس الوحدة المحلية لمركز ومدينة أبو المطامير</div>
+      <div style="margin:10px 0; font-size:20px;">⬇️</div>
+      <div style="display:flex; justify-content:center; gap:15px; flex-wrap:wrap; margin-bottom:15px;">
+        <div style="background:#0f766e; color:#fff; padding:10px 16px; border-radius:8px;">نواب رئيس المركز</div>
+        <div style="background:#0f766e; color:#fff; padding:10px 16px; border-radius:8px;">سكرتير عام المركز</div>
+        <div style="background:#0f766e; color:#fff; padding:10px 16px; border-radius:8px;">رؤساء الوحدات القروية (8 وحدات + قطاع القرى الجديدة)</div>
+      </div>
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+        <span class="btn btn-primary">إدارة الموارد البشرية</span>
+        <span class="btn btn-primary">الشئون القانونية</span>
+        <span class="btn btn-primary">الشئون المالية والإدارية</span>
+        <span class="btn btn-primary">الإدارة الهندسية والتنظيم</span>
+        <span class="btn btn-primary">التخطيط والمتابعة</span>
+        <span class="btn btn-primary">الأملاك والإيرادات</span>
+        <span class="btn btn-primary">المركز التكنولوجي</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 8. محرك الفرز التراكمي المتقاطع -->
+  <!-- ========================================================= -->
+  <div id="panelFilter" class="panel">
+    <div class="panel-header">
+      <h2>🔍 8. محرك الفرز التراكمي المتقاطع والتدقيق المنطقي</h2>
+      <button class="btn btn-danger" onclick="showHome()">✖ إغلاق</button>
+    </div>
+    <div class="toolbar">
+      <select id="fltQual" onchange="runCrossFilter()" style="padding:7px; border-radius:6px;">
+        <option value="">-- كل المؤهلات --</option>
+        <option value="عالي">مؤهل عالي</option>
+        <option value="فوق متوسط">مؤهل فوق متوسط</option>
+        <option value="متوسط">مؤهل متوسط</option>
+        <option value="بدون مؤهل">بدون مؤهل / خدمات معاونة</option>
+      </select>
+      <select id="fltFuncGroup" onchange="runCrossFilter()" style="padding:7px; border-radius:6px;">
+        <option value="">-- كل المجموعات الوظيفية --</option>
+        <option value="التخصصية">التخصصية</option>
+        <option value="الفنية">الفنية</option>
+        <option value="المكتبية">المكتبية</option>
+        <option value="المكتبية لغير المؤهلين">المكتبية لغير المؤهلين</option>
+        <option value="الحرفية">الحرفية</option>
+        <option value="خدمات معاونة">خدمات معاونة</option>
+        <option value="قيادات الإدارة المحلية">قيادات الإدارة المحلية</option>
+      </select>
+      <select id="fltGrade" onchange="runCrossFilter()" style="padding:7px; border-radius:6px;">
+        <option value="">-- كل الدرجات المالية --</option>
+        <option value="مدير عام">مدير عام</option>
+        <option value="الأولى">الدرجة الأولى</option>
+        <option value="الثانية">الدرجة الثانية</option>
+        <option value="الثالثة">الدرجة الثالثة</option>
+        <option value="الرابعة">الدرجة الرابعة</option>
+        <option value="الخامسة">الدرجة الخامسة</option>
+        <option value="السادسة">الدرجة السادسة</option>
+      </select>
+      <select id="fltUnit" onchange="runCrossFilter()" style="padding:7px; border-radius:6px;">
+        <option value="">-- كل الوحدات --</option>
+        <option value="ديوان عام المركز">ديوان عام المركز</option>
+        <option value="الوحدة المحلية لقرية زاوية صقر">زاوية صقر</option>
+        <option value="الوحدة المحلية لقرية النمرية">النمرية</option>
+        <option value="الوحدة المحلية لقرية الناصر">الناصر</option>
+        <option value="الوحدة المحلية لقرية كوم الفرج">كوم الفرج</option>
+        <option value="الوحدة المحلية لقرية تروجي">تروجي</option>
+        <option value="الوحدة المحلية لقرية المهدية">المهدية</option>
+        <option value="الوحدة المحلية لقرية الصديق الجديدة">الصديق الجديدة</option>
+        <option value="قطاع القرى الجديدة (الشجاعة - أبو العطا - آدم)">قطاع القرى الجديدة</option>
+      </select>
+      <select id="fltDisc" onchange="runCrossFilter()" style="padding:7px; border-radius:6px;">
+        <option value="">-- الموقف التأديبي --</option>
+        <option value="نعم">محال للمحكمة التأديبية (نعم)</option>
+        <option value="لا">غير محال (لا)</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الرقم القومي</th><th>الاسم</th><th>المؤهل</th><th>المجموعة الوظيفية والنوعية</th><th>الدرجة</th><th>الوحدة</th><th>المحكمة التأديبية</th><th>الحالة</th></tr></thead>
+        <tbody id="crossFilterTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 5 و 9-23. لوحة السجلات الفرعية الموحدة -->
+  <!-- ========================================================= -->
+  <div id="panelSub" class="panel">
+    <div class="panel-header">
+      <h2 id="subPanelTitle">📂 السجل الفرعي</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary" onclick="window.print()">🖨️ طباعة السجل</button>
+        <button class="btn btn-danger" onclick="showHome()">✖ إغلاق</button>
+      </div>
+    </div>
+    <div class="form-grid" style="margin-bottom:10px;">
+      <div class="form-group"><label>اسم الموظف أو الرقم القومي</label><input type="text" id="subEmpInput" placeholder="الاسم أو الـ 14 رقم"></div>
+      <div class="form-group"><label>رقم القرار / المستند</label><input type="text" id="subDecNoInput" placeholder="رقم القرار"></div>
+      <div class="form-group"><label>تاريخ القرار / الإجراء</label><input type="date" id="subDecDateInput"></div>
+      <div class="form-group"><label>تفاصيل البيان</label><input type="text" id="subNoteInput" placeholder="الدرجة السابقة / العلاوة / الإجازة / الجزاء"></div>
+    </div>
+    <button class="btn btn-success" onclick="addSubRecord()">➕ إضافة قيد بالسجل</button>
+    <div class="table-wrap" style="margin-top:12px;">
+      <table>
+        <thead><tr><th>م</th><th>اسم الموظف / الرقم القومي</th><th>رقم القرار</th><th>تاريخ القرار</th><th>تفاصيل البيان</th><th>حذف</th></tr></thead>
+        <tbody id="subTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 24. استيراد ولصق البيانات الشاملة من Access (12 عموداً) -->
+  <!-- ========================================================= -->
+  <div id="panelPaste" class="panel">
+    <div class="panel-header">
+      <h2>⚡ 24. استيراد ولصق البيانات المجمعة من قاعدة بيانات Access</h2>
+      <button class="btn btn-danger" onclick="showHome()">✖ إغلاق</button>
+    </div>
+    <p>انسخ الصفوف من جدول Access بالترتيب (يدعم من 7 إلى 12 عموداً):<br>
+    <b>[1. الرقم القومي | 2. الاسم | 3. الوحدة القروية | 4. المؤهل | 5. الدرجة الحالية | 6. تاريخ الدرجة | 7. تاريخ التعيين | 8. تاريخ استلام العمل | 9. المجموعة الوظيفية | 10. المجموعة النوعية | 11. المسمى الوظيفي | 12. الرقم التأميني]</b></p>
+    <textarea id="pasteBox" rows="7" style="width:100%; padding:10px; border:2px solid #94a3b8; border-radius:8px; font-family:monospace;"></textarea>
+    <div style="margin-top:10px;">
+      <button class="btn btn-success" onclick="processAccessPaste()">✅ تدقيق واستيراد البيانات فوراً</button>
+    </div>
+    <div id="pasteFeedback" style="margin-top:10px; font-weight:bold;"></div>
+  </div>
+  <!-- ========================================================= -->
+  <!-- النافذة المنبثقة الشاملة لبطاقة بيانات الموظف (النسخة السحابية) -->
+  <!-- ========================================================= -->
+  <div id="employeeModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="panel-header">
+        <h2 id="empModalTitle">🪪 بطاقة بيانات الموظف الشاملة</h2>
+        <button class="btn btn-danger" onclick="closeEmployeeModal()">✖ إغلاق البطاقة</button>
+      </div>
+      <input type="hidden" id="editIndex" value="-1">
+
+      <div class="sec-title">1️⃣ البيانات الشخصية والتحقق الآلي من الرقم القومي (14 رقماً)</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>الرقم القومي (14 رقماً إلزامياً) *</label>
+          <input type="text" id="m_nid" maxlength="14" oninput="parseNIDLive()" placeholder="أدخل 14 رقماً">
+          <small id="m_nidMsg" style="font-weight:bold; margin-top:3px;"></small>
+        </div>
+        <div class="form-group">
+          <label>اسم الموظف رباعياً *</label>
+          <input type="text" id="m_name" placeholder="الاسم بالكامل">
+        </div>
+        <div class="form-group">
+          <label>تاريخ الميلاد (تلقائي)</label>
+          <input type="date" id="m_dob" readonly style="background:#f1f5f9;">
+        </div>
+        <div class="form-group">
+          <label>النوع ومحافظة الميلاد (تلقائي)</label>
+          <input type="text" id="m_genderGov" readonly style="background:#f1f5f9;">
+        </div>
+      </div>
+
+      <div class="sec-title">2️⃣ محل الإقامة وجهات العمل (قوائم متسلسلة شاملة القرى الجديدة)</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>المركز</label>
+          <select id="m_center"><option value="أبو المطامير">مركز أبو المطامير</option><option value="حوش عيسى">حوش عيسى</option><option value="كفر الدوار">كفر الدوار</option><option value="دمنهور">دمنهور</option></select>
+        </div>
+        <div class="form-group">
+          <label>الوحدة المحلية / جهة العمل</label>
+          <select id="m_unit" onchange="populateVillages()">
+            <option value="ديوان عام المركز">ديوان عام المركز</option>
+            <option value="الوحدة المحلية لقرية زاوية صقر">الوحدة المحلية لقرية زاوية صقر</option>
+            <option value="الوحدة المحلية لقرية النمرية">الوحدة المحلية لقرية النمرية</option>
+            <option value="الوحدة المحلية لقرية الناصر">الوحدة المحلية لقرية الناصر</option>
+            <option value="الوحدة المحلية لقرية كوم الفرج">الوحدة المحلية لقرية كوم الفرج</option>
+            <option value="الوحدة المحلية لقرية تروجي">الوحدة المحلية لقرية تروجي</option>
+            <option value="الوحدة المحلية لقرية المهدية">الوحدة المحلية لقرية المهدية</option>
+            <option value="الوحدة المحلية لقرية الصديق الجديدة">الوحدة المحلية لقرية الصديق الجديدة</option>
+            <option value="قطاع القرى الجديدة (الشجاعة - أبو العطا - آدم)">قطاع القرى الجديدة (الشجاعة - أبو العطا - آدم)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>القرية / التابع / العزبة</label>
+          <select id="m_village"></select>
+        </div>
+        <div class="form-group">
+          <label>الرقم التأميني / رقم الملف الورقي</label>
+          <div style="display:flex; gap:5px;">
+            <input type="text" id="m_insNo" placeholder="الرقم التأميني">
+            <input type="text" id="m_fileNo" placeholder="رقم الملف">
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-title">3️⃣ المجموعة الوظيفية والنوعية المتسلسلة والمسمى الوظيفي وتواريخ الخدمة</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>المجموعة الوظيفية الرئيسية</label>
+          <select id="m_funcGroup" onchange="populateSubGroups()">
+            <option value="التخصصية">التخصصية</option>
+            <option value="الفنية">الفنية</option>
+            <option value="المكتبية">المكتبية</option>
+            <option value="المكتبية لغير المؤهلين">المكتبية لغير المؤهلين</option>
+            <option value="الحرفية">الحرفية</option>
+            <option value="خدمات معاونة">خدمات معاونة</option>
+            <option value="قيادات الإدارة المحلية">قيادات الإدارة المحلية</option>
+            <option value="مكافأة شاملة">مكافأة شاملة</option>
+            <option value="مكافأة شاملة بند 1/2 خبراء وطنيين">مكافأة شاملة بند 1/2 خبراء وطنيين</option>
+            <option value="مكافأة شاملة بند 2/2">مكافأة شاملة بند 2/2</option>
+            <option value="مكافأة شاملة بند 3/2">مكافأة شاملة بند 3/2</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>المجموعة النوعية (منبثقة تلقائياً)</label>
+          <select id="m_subGroup"></select>
+        </div>
+        <div class="form-group">
+          <label>المسمى الوظيفي الفعلي</label>
+          <input type="text" id="m_jobTitle" placeholder="مثال: باحث شئون عاملين / سائق / مهندس">
+        </div>
+        <div class="form-group">
+          <label>تاريخ التعيين / تاريخ استلام العمل</label>
+          <div style="display:flex; gap:5px;">
+            <input type="date" id="m_hireDate" onchange="calcLiveCounters()" title="تاريخ التعيين">
+            <input type="date" id="m_startDate" title="تاريخ استلام العمل">
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-title">4️⃣ المؤهل الدراسي (تشمل المعاهد الخاصة تحت وزارة التعليم العالي)</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>المستوى التعليمي</label>
+          <select id="m_qualLevel">
+            <option value="عالي">مؤهل عالي</option>
+            <option value="فوق متوسط">مؤهل فوق متوسط</option>
+            <option value="متوسط">مؤهل متوسط</option>
+            <option value="بدون مؤهل">بدون مؤهل / خدمات معاونة</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>الجامعة / الجهة المانحة</label>
+          <select id="m_uni" onchange="populateFaculties()">
+            <option value="جامعة الإسكندرية">جامعة الإسكندرية</option>
+            <option value="جامعة دمنهور">جامعة دمنهور</option>
+            <option value="جامعة الأزهر">جامعة الأزهر</option>
+            <option value="وزارة التعليم العالي">وزارة التعليم العالي (المعاهد الخاصة)</option>
+            <option value="مديرية التربية والتعليم">مديرية التربية والتعليم</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>الكلية / المعهد / المدرسة</label>
+          <select id="m_faculty"></select>
+        </div>
+        <div class="form-group">
+          <label>التخصص وسنة التخرج</label>
+          <input type="text" id="m_spec" placeholder="مثال: محاسبة - 1994">
+        </div>
+      </div>
+
+      <div class="sec-title">5️⃣ الدرجة المالية الحالية وآخر علاوتين ومانع الترقية</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>الدرجة المالية الحالية</label>
+          <select id="m_grade">
+            <option value="مدير عام">مدير عام</option>
+            <option value="الأولى">الدرجة الأولى</option>
+            <option value="الثانية">الدرجة الثانية</option>
+            <option value="الثالثة">الدرجة الثالثة</option>
+            <option value="الرابعة">الدرجة الرابعة</option>
+            <option value="الخامسة">الدرجة الخامسة</option>
+            <option value="السادسة">الدرجة السادسة</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>تاريخ الحصول على الدرجة الحالية</label>
+          <input type="date" id="m_gradeDate">
+        </div>
+        <div class="form-group">
+          <label>تاريخ آخر علاوة تشجيعية (1) / سابقة (2)</label>
+          <div style="display:flex; gap:5px;">
+            <input type="date" id="m_bonus1" title="آخر علاوة">
+            <input type="date" id="m_bonus2" title="العلاوة السابقة">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>محال للمحكمة التأديبية / الحالة الوظيفية</label>
+          <div style="display:flex; gap:5px;">
+            <select id="m_disc" style="border:2px solid #dc2626; font-weight:bold;">
+              <option value="لا">تأديبية: لا</option>
+              <option value="نعم">تأديبية: نعم (مانع)</option>
+            </select>
+            <select id="m_status">
+              <option value="على رأس العمل">على رأس العمل</option>
+              <option value="إجازة بدون مرتب">إجازة بدون مرتب</option>
+              <option value="منتدب للخارج">منتدب للخارج</option>
+              <option value="محال للمعاش">محال للمعاش</option>
+              <option value="متوفى">متوفى</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-title" style="display:flex; justify-content:space-between; align-items:center;">
+        <span>6️⃣ البيانات الإضافية والفرز المتخصص (قوائم نعم / لا + خلايا مرنة)</span>
+        <button type="button" class="btn btn-warning" style="padding:4px 10px; font-size:12px;" onclick="addCustomFieldDef()">➕ إضافة خلية / قائمة جديدة</button>
+      </div>
+      <div class="form-grid" id="extraFieldsGrid">
+        <div class="form-group">
+          <label>معيّن ضمن مراكز معلومات التنمية المحلية؟</label>
+          <select id="m_infoCenter"><option value="لا">لا</option><option value="نعم">نعم</option></select>
+        </div>
+        <div class="form-group">
+          <label>حاصل على مؤهل أعلى أثناء الخدمة (تسوية)؟</label>
+          <select id="m_higherQual"><option value="لا">لا</option><option value="نعم">نعم</option></select>
+        </div>
+        <div class="form-group">
+          <label>من ذوي الهمم (تعيين نسبة الـ 5%)؟</label>
+          <select id="m_specialNeeds"><option value="لا">لا</option><option value="نعم">نعم</option></select>
+        </div>
+      </div>
+      <div class="form-grid" id="dynamicCustomFieldsContainer" style="margin-top:10px;"></div>
+
+      <div class="live-counters">
+        <div class="counter-card">
+          <div>⏱️ مدة الخدمة الفعلية من التعيين حتى اللحظة (عد تصاعدي حي)</div>
+          <div class="val" id="boxServiceDuration">-- سنة | -- شهر | -- يوم | -- ساعة | -- دقيقة | -- ثانية</div>
+        </div>
+        <div class="counter-card retire">
+          <div>⏳ المتبقي على بلوغ سن المعاش القانوني 60 عاماً (عد تنازلي حي)</div>
+          <div class="val" id="boxRetireCountdown">-- سنة | -- شهر | -- يوم | -- ساعة | -- دقيقة | -- ثانية</div>
+        </div>
+      </div>
+
+      <div style="margin-top:15px; display:flex; gap:10px;">
+        <button class="btn btn-success" onclick="saveEmployeeData()">💾 حفظ البيانات في السحابة والقاعدة</button>
+        <button class="btn btn-danger" onclick="closeEmployeeModal()">إلغاء وإغلاق</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://gstatic.com";
+  import { getFirestore, doc, setDoc, onSnapshot } from "https://gstatic.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBPJRHDb8i80doPRMWkWbSBf7AoYnydpVw",
+    authDomain: "firebaseapp.com",
+    projectId: "hr-abualmatamir",
+    storageBucket: "hr-abualmatamir.firebasestorage.app",
+    messagingSenderId: "147550315124",
+    appId: "1:147550315124:web:bfe4302da7c23b83c5a721"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const cloudDocRef = doc(db, "hr_system", "main_database");
+
+  window.handleCloudLogin = async function() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPassword').value;
+    const errEl = document.getElementById('loginErrorMsg');
+    if (!email || !pass) { errEl.innerText = "⚠️ يرجى إدخال البريد الإلكتروني وكلمة المرور."; return; }
+    errEl.innerText = "⏳ جاري التحقق من بيانات الدخول...";
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+      errEl.innerText = "";
+    } catch (e) {
+      errEl.innerText = "❌ البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+    }
+  };
+
+  window.handleCloudLogout = async function() {
+    if (confirm("هل تريد تسجيل الخروج وإغلاق المنظومة؟")) {
+      await signOut(auth);
+    }
+  };
+
+  window.syncToCloud = async function() {
+    const statusEl = document.getElementById('cloudSyncStatus');
+    if (statusEl) statusEl.innerText = "⏳ جاري المزامنة مع السحابة...";
+    try {
+      await setDoc(cloudDocRef, {
+        employees: JSON.stringify(window.dbEmployees || []),
+        subs: JSON.stringify(window.dbSubs || {}),
+        archive: JSON.stringify(window.dbArchive || []),
+        customFields: JSON.stringify(window.customFieldDefs || []),
+        totalForce: document.getElementById('statTotalForce')?.innerText || "983",
+        updatedAt: new Date().toISOString()
+      });
+      if (statusEl) statusEl.innerText = "☁️ متصل بالسحابة — تم الحفظ";
+    } catch (err) {
+      if (statusEl) statusEl.innerText = "⚠️ تعذر الحفظ السحابي (تحقق من Rules)";
+    }
+  };
+
+  window.uploadLocalToCloud = async function() {
+    if (confirm("هل تريد رفع كافة البيانات المحفوظة حالياً على هذا الجهاز إلى السحابة ليراها جميع المدخلين؟")) {
+      await window.syncToCloud();
+      alert("✅ تم رفع ومزامنة كافة البيانات إلى السحابة بنجاح!");
+    }
+  };
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      document.getElementById('loginOverlay').style.display = 'none';
+      document.getElementById('appMainWrapper').style.display = 'block';
+      onSnapshot(cloudDocRef, (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.employees) {
+            window.dbEmployees = JSON.parse(data.employees);
+            localStorage.setItem('hr_abualmatamir_v23_emps', data.employees);
+          }
+          if (data.subs) {
+            window.dbSubs = JSON.parse(data.subs);
+            localStorage.setItem('hr_abualmatamir_v23_subs', data.subs);
+          }
+          if (data.archive) {
+            window.dbArchive = JSON.parse(data.archive);
+            localStorage.setItem('hr_abualmatamir_v23_arch', data.archive);
+          }
+          if (data.customFields) {
+            window.customFieldDefs = JSON.parse(data.customFields);
+            localStorage.setItem('hr_abualmatamir_custom_fields', data.customFields);
+          }
+          if (data.totalForce && document.getElementById('statTotalForce')) {
+            document.getElementById('statTotalForce').innerText = data.totalForce;
+          }
+          window.refreshCounters();
+          if (document.getElementById('panelEmployees').classList.contains('active')) window.renderEmployeesTable();
+        }
+      });
+    } else {
+      document.getElementById('loginOverlay').style.display = 'flex';
+      document.getElementById('appMainWrapper').style.display = 'none';
+    }
+  });
+</script>
+
+<script>
+  const GOV_MAP = {
+    "01":"القاهرة","02":"الإسكندرية","03":"بورسعيد","04":"السويس","11":"دمياط","12":"الدقهلية",
+    "13":"الشرقية","14":"القليوبية","15":"كفر الشيخ","16":"الغربية","17":"المنوفية","18":"البحيرة",
+    "19":"الإسماعيلية","21":"الجيزة","22":"بني سويف","23":"الفيوم","24":"المنيا","25":"أسيوط",
+    "26":"سوهاج","27":"قنا","28":"أسوان","29":"الأقصر","31":"البحر الأحمر","32":"الوادي الجديد",
+    "33":"مطروح","34":"شمال سيناء","35":"جنوب سيناء","88":"خارج الجمهورية"
+  };
+
+  const UNIT_VILLAGES = {
+    "ديوان عام المركز": ["بندر أبو المطامير", "منطقة السكة الحديد", "حي الزهور", "منطقة المستشفى"],
+    "الوحدة المحلية لقرية زاوية صقر": ["زاوية صقر", "قرية 1", "قرية 2", "قرية 3", "عزبة الوكيل"],
+    "الوحدة المحلية لقرية النمرية": ["النمرية", "قرية 4", "قرية 5", "قرية 6", "العشرة آلاف"],
+    "الوحدة المحلية لقرية الناصر": ["الناصر", "قرية 7", "قرية 8", "الثالثة عشرة"],
+    "الوحدة المحلية لقرية كوم الفرج": ["كوم الفرج", "الغيتة", "كوم الحنش", "عزبة السد"],
+    "الوحدة المحلية لقرية تروجي": ["تروجي", "الأربعين", "عزبة خليل", "سيدي دمين"],
+    "الوحدة المحلية لقرية المهدية": ["المهدية", "الطود", "عزبة حميدة", "المجاهدين"],
+    "الوحدة المحلية لقرية الصديق الجديدة": ["الصديق الجديدة", "عمر مكرم", "الرابعة بذور"],
+    "قطاع القرى الجديدة (الشجاعة - أبو العطا - آدم)": ["قرية الشجاعة", "قرية أبو العطا", "قرية آدم"]
+  };
+
+  const SUB_GROUPS_MAP = {
+    "التخصصية": ["تنمية إدارية", "هندسة", "قانون", "تمويل ومحاسبة", "اقتصاد وتجارة", "زراعة", "علوم", "سياحة", "إحصاء ورياضيات وحاسبات إلكترونية", "مكتبات ووثائق", "خدمات اجتماعية", "إعلام", "أمن"],
+    "الفنية": ["هندسة مساعدة", "فنون وعمارة", "زراعة وتغذية", "خدمات اجتماعية"],
+    "المكتبية": ["المكتبية", "المكتبية لغير المؤهلين"],
+    "المكتبية لغير المؤهلين": ["المكتبية لغير المؤهلين", "المكتبية"],
+    "الحرفية": ["حركة ونقل (سائقون)", "ورش وآلات (ميكانيكا وصيانة)", "فنون وعمارة (سباكة ومعمار)"],
+    "خدمات معاونة": ["خدمات معاونة"],
+    "قيادات الإدارة المحلية": ["وظائف الإدارة العليا"],
+    "مكافأة شاملة": ["مكافأة شاملة", "مكافأة شاملة بند 1/2 خبراء وطنيين", "مكافأة شاملة بند 2/2", "مكافأة شاملة بند 3/2"],
+    "مكافأة شاملة بند 1/2 خبراء وطنيين": ["مكافأة شاملة بند 1/2 خبراء وطنيين"],
+    "مكافأة شاملة بند 2/2": ["مكافأة شاملة بند 2/2"],
+    "مكافأة شاملة بند 3/2": ["مكافأة شاملة بند 3/2"]
+  };
+
+  const LAW_TEXTS = {
+    law81: {
+      title: "📘 أهم مواد قانون الخدمة المدنية رقم 81 لسنة 2016",
+      body: `<ul>
+        <li><b>مادة (29) الترقية:</b> تكون الترقية إلى الوظائف التخصصية بالاختيار في حدود النسب الواردة في الجدول المرفق، وتكون الترقية لباقي الوظائف بالأقدمية.</li>
+        <li><b>مادة (30) شروط الترقية:</b> يشترط للترقية حصول الموظف على تقرير تقويم أداء بمرتبة كفء في السنتين السابقتين مباشرة على الترقية، ومرتبة ممتاز للترقية بالاختيار، مع قضاء المدة البينية المقررة (3 سنوات).</li>
+        <li><b>مادة (38) العلاوة التشجيعية (5%):</b> يجوز للسلطة المختصة منح الموظف علاوة تشجيعية بنسبة 5% من أجره الوظيفي بشرط أن يكون تقرير كفايته بمرتبة كفء على الأقل عن العامين الأخيرين، وألا يُمنح هذه العلاوة أكثر من مرة كل ثلاث سنوات.</li>
+        <li><b>مادة (39) علاوة التميز العلمي (7%):</b> يُمنح الموظف الذي يحصل على مؤهل أعلى أثناء الخدمة علاوة تميز علمي بنسبة 7% من أجره الوظيفي أو الفئات المالية المقررة أيهما أكبر.</li>
+        <li><b>مادة (65) موانع الترقية:</b> لا يجوز ترقية الموظف المُحال إلى المحاكمة التأديبية أو الجنائية أو الموقوف عن العمل طوال مدة الإحالة أو الوقف، وتُحجز له الوظيفة لمدة سنة.</li>
+      </ul>`
+    },
+    exec1216: {
+      title: "📗 أحكام اللائحة التنفيذية رقم 1216 لسنة 2017",
+      body: `<ul>
+        <li><b>حساب المدد البينية:</b> تُحسب المدة البينية اللازمة للترقية اعتباراً من تاريخ الحصول على الدرجة المالية الحالية أو تاريخ التسوية.</li>
+        <li><b>إجازة رعاية الطفل ومرافقة الزوج:</b> لا تدخل مدد الإجازات الخاصة بدون مرتب في حساب المدة البينية اللازمة للترقية، باستثناء إجازة رعاية الطفل (بحد أقصى 6 سنوات طوال مدة الخدمة) وإجازة مرافقة الزوج في ضوء الضوابط القانونية.</li>
+        <li><b>محو الجزاءات التلقائي:</b> يترتب على محو الجزاء اعتباره كأن لم يكن بالنسبة للمستقبل ولا يؤثر على الحقوق والتعويضات التي ترتبت نتيجة له.</li>
+      </ul>`
+    },
+    dec63: {
+      title: "📙 قرار الجهاز المركزي للتنظيم والإدارة رقم 63 لسنة 2019",
+      body: `<ul>
+        <li><b>نماذج تقويم الأداء:</b> يُعتمد نموذج (4) لتقويم أداء شاغلي الوظائف القيادية والإشرافية، ونموذج (1) للوظائف التخصصية والفنية، ونموذج (2) للوظائف الكتابية والحرفية والخدمة المعاونة.</li>
+        <li><b>مراتب الكفاية:</b> ممتاز (90 إلى 100 درجة) — كفء (80 إلى أقل من 90) — فوق المتوسط (65 إلى أقل من 80) — متوسط (50 إلى أقل من 65) — ضعيف (أقل من 50).</li>
+        <li><b>التظلم:</b> يُعلن الموظف بصورة من تقرير تقويم أدائه بمجرد اعتماده، وله أن يتظلم منه خلال 15 يوماً من تاريخ إعلانه.</li>
+      </ul>`
+    },
+    circ5: {
+      title: "📕 الكتاب الدوري رقم 5 لسنة 2019 وفتاوى مجلس الدولة",
+      body: `<ul>
+        <li><b>قواعد الترقية المجمعة:</b> تُضم المدد البينية السابقة الزائدة عن الحد الأدنى للترقية في المستوى الوظيفي الأدنى في حدود سنة واحدة وفق الضوابط الصادرة عن الجهاز المركزي.</li>
+        <li><b>التسوية بالمؤهل الأعلى:</b> يُعاد تعيين الموظف الحاصل على مؤهل أعلى أثناء الخدمة طبقاً للمادة (76) من القانون وضوابط اللائحة التنفيذية.</li>
+      </ul>`
+    },
+    jobDesc: {
+      title: "🗂️ بطاقات الوصف الوظيفي المعتمدة لمجالس المدن والوحدات المحلية",
+      body: `<ul>
+        <li><b>مدير إدارة الموارد البشرية:</b> الإشراف العام على سجلات القوى العاملة، إعداد مشروع الموازنة الوظيفية، مراجعة قرارات التعيين والترقية والعلاوات والإجازات والمعاشات.</li>
+        <li><b>باحث شئون عاملين:</b> قيد البيانات الأساسية، مراجعة مسوغات التعيين الـ 17، إعداد استمارات الإحصاء السنوي، ومتابعة مواعيد تقارير الكفاية وإقرارات الذمة المالية.</li>
+        <li><b>رئيس الوحدة المحلية القروية:</b> الإشراف التنفيذي والإداري على القرية وتوابعها، متابعة الانضباط الإداري للعاملين بالوحدة، ورفع التقارير لرئيس المركز.</li>
+        <li><b>سكرتير الوحدة القروية:</b> معاونة رئيس الوحدة في الشئون الإدارية والمالية وحفظ السجلات والمكاتبات الواردة والصادرة.</li>
+        <li><b>مهندس تنظيم / فني شئون هندسية:</b> فحص طلبات التراخيص، معاينة المباني، تحرير محاضر المخالفات الهندسية، ومتابعة المشروعات الجارية بنطاق المركز والقرى.</li>
+      </ul>`
+    },
+    penalties: {
+      title: "⚖️ جدول مدد محو الجزاءات التأديبية (مادة 67 من قانون 81 لسنة 2016)",
+      body: `<table><thead><tr><th>نوع الجزاء التأديبي</th><th>المدة القانونية للمحو</th></tr></thead><tbody>
+        <tr><td>الإنذار أو الخصم من الأجر لمدة لا تجاوز 5 أيام</td><td><b>سنة واحدة</b> من تاريخ توقيع الجزاء</td></tr>
+        <tr><td>الخصم من الأجر لمدة تزيد على 5 أيام وحتى 15 يوماً</td><td><b>سنتان</b> من تاريخ توقيع الجزاء</td></tr>
+        <tr><td>الخصم من الأجر لمدة تزيد على 15 يوماً وحتى 30 يوماً</td><td><b>ثلاث سنوات</b> من تاريخ توقيع الجزاء</td></tr>
+        <tr><td>الجزاءات الأشد (تأجيل العلاوة، الخفض إلى وظيفة أدنى، إلخ)</td><td><b>أربع سنوات</b> من تاريخ توقيع الجزاء</td></tr>
+      </tbody></table>`
+    }
+  };
+
+  window.dbEmployees = JSON.parse(localStorage.getItem('hr_abualmatamir_v23_emps')) || [];
+  window.dbSubs = JSON.parse(localStorage.getItem('hr_abualmatamir_v23_subs')) || {};
+  window.dbArchive = JSON.parse(localStorage.getItem('hr_abualmatamir_v23_arch')) || [];
+  window.customFieldDefs = JSON.parse(localStorage.getItem('hr_abualmatamir_custom_fields')) || [];
+  let activeSubTitle = "";
+  let empCurrentPage = 1;
+  const EMP_PAGE_SIZE = 50;
+
+  function normalizeDateStr(d) {
+    if (!d) return "";
+    const clean = String(d).trim().replace(/\//g, '-');
+    const parts = clean.split('-');
+    if (parts.length === 3) {
+      if (parts[0].length === 4) return `${parts[0]}-${parts[1].padStart(2,'0')}-${parts[2].padStart(2,'0')}`;
+      if (parts[2].length === 4) return `${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`;
+    }
+    return clean;
+  }
+
+  function updateLiveClock() {
+    const now = new Date();
+    const greg = now.toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    const hijri = now.toLocaleDateString('ar-SA-u-ca-islamic', { year: 'numeric', month: 'long', day: 'numeric' });
+    const time = now.toLocaleTimeString('ar-EG');
+    const pill = document.getElementById('liveClockPill');
+    if (pill) pill.innerText = `🕒 ${time} | ${greg} (${hijri})`;
+    if (document.getElementById('employeeModal').style.display === 'block') calcLiveCounters();
+  }
+  setInterval(updateLiveClock, 1000);
+
+  function addCustomFieldDef() {
+    const label = prompt("اكتب اسم الخلية / الحقل الجديد:");
+    if (!label || !label.trim()) return;
+    const typeChoice = prompt("اختر نوع الخلية:\n1 = نص حر\n2 = قائمة منسدلة (نعم / لا)\n3 = قائمة منسدلة بخيارات مخصصة");
+    let type = "text", options = [];
+    if (typeChoice === "2") { type = "select"; options = ["لا", "نعم"]; }
+    else if (typeChoice === "3") {
+      type = "select";
+      const optsStr = prompt("اكتب الخيارات مفصولة بفاصلة (مثال: دائم, مؤقت, منتدب):");
+      options = optsStr ? optsStr.split(/[,،]/).map(s => s.trim()).filter(Boolean) : ["نعم", "لا"];
+    }
+    const id = "cf_" + Date.now();
+    window.customFieldDefs.push({ id, label: label.trim(), type, options });
+    localStorage.setItem('hr_abualmatamir_custom_fields', JSON.stringify(window.customFieldDefs));
+    if (window.syncToCloud) window.syncToCloud();
+    renderDynamicCustomFields();
+  }
+
+  function renderDynamicCustomFields(empCustomData = {}) {
+    const box = document.getElementById('dynamicCustomFieldsContainer');
+    if (!box) return;
+    box.innerHTML = window.customFieldDefs.map(f => {
+      const val = empCustomData[f.id] || "";
+      if (f.type === "select") {
+        const opts = f.options.map(o => `<option value="${o}" ${val===o?'selected':''}>${o}</option>`).join('');
+        return `<div class="form-group"><label>${f.label}</label><select id="${f.id}">${opts}</select></div>`;
+      }
+      return `<div class="form-group"><label>${f.label}</label><input type="text" id="${f.id}" value="${val}" placeholder="${f.label}"></div>`;
+    }).join('');
+  }
+
+  function openLawReader(key) {
+    const item = LAW_TEXTS[key];
+    if (!item) return;
+    document.getElementById('lawReaderTitle').innerText = item.title;
+    document.getElementById('lawReaderBody').innerHTML = item.body;
+    const box = document.getElementById('lawReaderBox');
+    box.style.display = 'block';
+    box.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function showHome() {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function openPanel(id, subName = "") {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.add('active');
+    el.scrollIntoView({ behavior: 'smooth' });
+    if (id === 'panelEmployees') { empCurrentPage = 1; renderEmployeesTable(); }
+    if (id === 'panelArchive') renderArchiveTable();
+    if (id === 'panelStats') renderStatsForms();
+    if (id === 'panelFilter') runCrossFilter();
+    if (id === 'panelSub') {
+      activeSubTitle = subName;
+      document.getElementById('subPanelTitle').innerText = "📂 سجل: " + subName;
+      renderSubRecords();
+    }
+  }
+
+  function checkNID(nid) {
+    if (!/^\d{14}$/.test(nid)) return { ok: false, err: "يجب أن يتكون الرقم القومي من 14 رقماً بالضبط" };
+    if (nid[0] !== "2" && nid[0] !== "3") return { ok: false, err: "كود القرن يجب أن يبدأ بـ 2 أو 3" };
+    const y = (nid[0] === "2" ? 1900 : 2000) + parseInt(nid.slice(1, 3), 10);
+    const m = parseInt(nid.slice(3, 5), 10);
+    const d = parseInt(nid.slice(5, 7), 10);
+    const dt = new Date(y, m - 1, d);
+    if (dt.getFullYear() !== y || (dt.getMonth() + 1) !== m || dt.getDate() !== d) {
+      return { ok: false, err: `تاريخ ميلاد غير صحيح تقويمياً (${d}/${m}/${y})` };
+    }
+    const gov = GOV_MAP[nid.slice(7, 9)];
+    if (!gov) return { ok: false, err: `كود المحافظة (${nid.slice(7, 9)}) غير صحيح` };
+    const gender = (parseInt(nid[12], 10) % 2 === 1) ? "ذكر" : "أنثى";
+    const dob = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    return { ok: true, dob, gender, gov };
+  }
+
+  function parseNIDLive() {
+    const nid = document.getElementById('m_nid').value.trim();
+    const msgEl = document.getElementById('m_nidMsg');
+    const res = checkNID(nid);
+    if (!res.ok) {
+      msgEl.style.color = "#dc2626"; msgEl.innerText = "❌ " + res.err;
+      return;
+    }
+    msgEl.style.color = "#059669"; msgEl.innerText = `✅ رقم سليم (${res.gov} - ${res.gender})`;
+    document.getElementById('m_dob').value = res.dob;
+    document.getElementById('m_genderGov').value = `${res.gender} — محافظة ${res.gov}`;
+    calcLiveCounters();
+  }
+
+  function fullDateDiff(dStart, dEnd) {
+    if (isNaN(dStart) || isNaN(dEnd)) return null;
+    if (dEnd <= dStart) return { y: 0, m: 0, d: 0, h: 0, min: 0, s: 0, passed: true };
+    let y = dEnd.getFullYear() - dStart.getFullYear();
+    let m = dEnd.getMonth() - dStart.getMonth();
+    let d = dEnd.getDate() - dStart.getDate();
+    let h = dEnd.getHours() - dStart.getHours();
+    let min = dEnd.getMinutes() - dStart.getMinutes();
+    let s = dEnd.getSeconds() - dStart.getSeconds();
+    if (s < 0) { min--; s += 60; }
+    if (min < 0) { h--; min += 60; }
+    if (h < 0) { d--; h += 24; }
+    if (d < 0) { m--; d += new Date(dEnd.getFullYear(), dEnd.getMonth(), 0).getDate(); }
+    if (m < 0) { y--; m += 12; }
+    return { y, m, d, h, min, s, passed: false };
+  }
+
+  function calcLiveCounters() {
+    const now = new Date();
+    const hire = normalizeDateStr(document.getElementById('m_hireDate').value);
+    const dob = normalizeDateStr(document.getElementById('m_dob').value);
+    if (hire) {
+      const p = hire.split('-');
+      const dHire = new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2]), 8, 0, 0);
+      const srv = fullDateDiff(dHire, now);
+      if (srv && !srv.passed) {
+        document.getElementById('boxServiceDuration').innerText =
+          `${srv.y} سنة | ${srv.m} شهر | ${srv.d} يوم | ${srv.h} ساعة | ${srv.min} دقيقة | ${srv.s} ثانية`;
+      }
+    } else {
+      document.getElementById('boxServiceDuration').innerText = "-- سنة | -- شهر | -- يوم | -- ساعة | -- دقيقة | -- ثانية";
+    }
+    if (dob) {
+      const p = dob.split('-');
+      const dRet = new Date(parseInt(p[0]) + 60, parseInt(p[1]) - 1, parseInt(p[2]), 0, 0, 0);
+      const rem = fullDateDiff(now, dRet);
+      document.getElementById('boxRetireCountdown').innerText = rem.passed
+        ? "بلغ سن المعاش القانوني (60 عاماً)"
+        : `${rem.y} سنة | ${rem.m} شهر | ${rem.d} يوم | ${rem.h} ساعة | ${rem.min} دقيقة | ${rem.s} ثانية`;
+    }
+  }
+
+  function populateVillages() {
+    const u = document.getElementById('m_unit').value;
+    const sel = document.getElementById('m_village');
+    sel.innerHTML = "";
+    (UNIT_VILLAGES[u] || ["بندر أبو المطامير"]).forEach(v => {
+      sel.innerHTML += `<option value="${v}">${v}</option>`;
+    });
+  }
+
+  function populateSubGroups() {
+    const fg = document.getElementById('m_funcGroup').value;
+    const sel = document.getElementById('m_subGroup');
+    sel.innerHTML = "";
+    (SUB_GROUPS_MAP[fg] || ["أخرى"]).forEach(sg => {
+      sel.innerHTML += `<option value="${sg}">${sg}</option>`;
+    });
+  }
+
+  function populateFaculties() {
+    const uni = document.getElementById('m_uni').value;
+    const sel = document.getElementById('m_faculty');
+    sel.innerHTML = "";
+    let items = ["كلية التجارة", "كلية الحقوق", "كلية الآداب", "كلية الهندسة", "كلية الزراعة"];
+    if (uni === "وزارة التعليم العالي") {
+      items = ["المعهد العالي للخدمة الاجتماعية", "المعهد العالي للحاسب الآلي ونظم المعلومات", "المعهد العالي للسياحة والفنادق", "المعهد الفني التجاري"];
+    } else if (uni === "مديرية التربية والتعليم") {
+      items = ["دبلوم التجارة", "دبلوم الصنايع", "دبلوم الزراعة", "الثانوية العامة"];
+    }
+    items.forEach(x => sel.innerHTML += `<option value="${x}">${x}</option>`);
+  }
+
+  function openEmployeeModal(idx = -1) {
+    document.getElementById('editIndex').value = idx;
+    document.getElementById('employeeModal').style.display = 'block';
+    if (idx >= 0) {
+      const e = window.dbEmployees[idx];
+      document.getElementById('empModalTitle').innerText = "🪪 بطاقة بيانات الموظف: " + e.name;
+      document.getElementById('m_nid').value = e.nid;
+      document.getElementById('m_name').value = e.name;
+      document.getElementById('m_hireDate').value = normalizeDateStr(e.hireDate);
+      document.getElementById('m_startDate').value = normalizeDateStr(e.startDate);
+      document.getElementById('m_unit').value = e.unit;
+      populateVillages();
+      document.getElementById('m_village').value = e.village;
+      document.getElementById('m_insNo').value = e.insNo || "";
+      document.getElementById('m_fileNo').value = e.fileNo || "";
+      document.getElementById('m_funcGroup').value = e.funcGroup || "التخصصية";
+      populateSubGroups();
+      document.getElementById('m_subGroup').value = e.subGroup || "تنمية إدارية";
+      document.getElementById('m_jobTitle').value = e.jobTitle || "";
+      document.getElementById('m_qualLevel').value = e.qualLevel;
+      document.getElementById('m_uni').value = e.uni;
+      populateFaculties();
+      document.getElementById('m_faculty').value = e.faculty;
+      document.getElementById('m_spec').value = e.spec || "";
+      document.getElementById('m_grade').value = e.grade;
+      document.getElementById('m_gradeDate').value = normalizeDateStr(e.gradeDate);
+      document.getElementById('m_bonus1').value = normalizeDateStr(e.bonus1);
+      document.getElementById('m_bonus2').value = normalizeDateStr(e.bonus2);
+      document.getElementById('m_disc').value = e.disc || "لا";
+      document.getElementById('m_status').value = e.status || "على رأس العمل";
+      document.getElementById('m_infoCenter').value = e.infoCenter || "لا";
+      document.getElementById('m_higherQual').value = e.higherQual || "لا";
+      document.getElementById('m_specialNeeds').value = e.specialNeeds || "لا";
+      renderDynamicCustomFields(e.customFields || {});
+      parseNIDLive();
+    } else {
+      document.getElementById('empModalTitle').innerText = "➕ تسجيل موظف جديد بقاعدة البيانات";
+      document.getElementById('m_nid').value = "";
+      document.getElementById('m_name').value = "";
+      document.getElementById('m_dob').value = "";
+      document.getElementById('m_genderGov').value = "";
+      document.getElementById('m_hireDate').value = "";
+      document.getElementById('m_startDate').value = "";
+      document.getElementById('m_insNo').value = "";
+      document.getElementById('m_fileNo').value = "";
+      document.getElementById('m_jobTitle').value = "";
+      document.getElementById('m_nidMsg').innerText = "";
+      document.getElementById('m_infoCenter').value = "لا";
+      document.getElementById('m_higherQual').value = "لا";
+      document.getElementById('m_specialNeeds').value = "لا";
+      populateVillages();
+      populateSubGroups();
+      populateFaculties();
+      renderDynamicCustomFields({});
+    }
+  }
+
+  function closeEmployeeModal() {
+    document.getElementById('employeeModal').style.display = 'none';
+  }
+
+  function saveEmployeeData() {
+    const idx = parseInt(document.getElementById('editIndex').value, 10);
+    const nid = document.getElementById('m_nid').value.trim();
+    const name = document.getElementById('m_name').value.trim();
+    const res = checkNID(nid);
+    if (!res.ok) { alert("خطأ في الرقم القومي: " + res.err); return; }
+    if (!name) { alert("يرجى إدخال اسم الموظف."); return; }
+    const dup = window.dbEmployees.findIndex(e => e.nid === nid);
+    if (dup !== -1 && dup !== idx) { alert("❌ هذا الرقم القومي مسجل مسبقاً باسم: " + window.dbEmployees[dup].name); return; }
+
+    const b = new Date(res.dob);
+    const retDate = new Date(b.getFullYear() + 60, b.getMonth(), b.getDate());
+    let statusVal = document.getElementById('m_status').value;
+    if (new Date() >= retDate && statusVal === "على رأس العمل") statusVal = "محال للمعاش";
+
+    const customFields = {};
+    window.customFieldDefs.forEach(f => {
+      const el = document.getElementById(f.id);
+      if (el) customFields[f.id] = el.value;
+    });
+
+    const obj = {
+      nid, name, dob: res.dob, gender: res.gender, birthGov: res.gov,
+      hireDate: document.getElementById('m_hireDate').value,
+      startDate: document.getElementById('m_startDate').value,
+      center: document.getElementById('m_center').value,
+      unit: document.getElementById('m_unit').value,
+      village: document.getElementById('m_village').value,
+      insNo: document.getElementById('m_insNo').value,
+      fileNo: document.getElementById('m_fileNo').value,
+      funcGroup: document.getElementById('m_funcGroup').value,
+      subGroup: document.getElementById('m_subGroup').value,
+      jobTitle: document.getElementById('m_jobTitle').value,
+      qualLevel: document.getElementById('m_qualLevel').value,
+      uni: document.getElementById('m_uni').value,
+      faculty: document.getElementById('m_faculty').value,
+      spec: document.getElementById('m_spec').value,
+      grade: document.getElementById('m_grade').value,
+      gradeDate: document.getElementById('m_gradeDate').value,
+      bonus1: document.getElementById('m_bonus1').value,
+      bonus2: document.getElementById('m_bonus2').value,
+      disc: document.getElementById('m_disc').value,
+      status: statusVal,
+      infoCenter: document.getElementById('m_infoCenter').value,
+      higherQual: document.getElementById('m_higherQual').value,
+      specialNeeds: document.getElementById('m_specialNeeds').value,
+      customFields
+    };
+    if (idx >= 0) window.dbEmployees[idx] = obj; else window.dbEmployees.push(obj);
+    persistAll();
+    closeEmployeeModal();
+    renderEmployeesTable();
+  }
+
+  function persistAll() {
+    localStorage.setItem('hr_abualmatamir_v23_emps', JSON.stringify(window.dbEmployees));
+    localStorage.setItem('hr_abualmatamir_v23_subs', JSON.stringify(window.dbSubs));
+    localStorage.setItem('hr_abualmatamir_v23_arch', JSON.stringify(window.dbArchive));
+    window.refreshCounters();
+    if (window.syncToCloud) window.syncToCloud();
+  }
+
+  function saveCustomForce(el) {
+    localStorage.setItem('hr_total_force_custom', el.innerText.trim());
+    if (window.syncToCloud) window.syncToCloud();
+  }
+
+  window.refreshCounters = function() {
+    const savedForce = localStorage.getItem('hr_total_force_custom');
+    if (savedForce) document.getElementById('statTotalForce').innerText = savedForce;
+    document.getElementById('statRegistered').innerText = window.dbEmployees.length;
+    document.getElementById('statActive').innerText = window.dbEmployees.filter(e => e.status === "على رأس العمل").length;
+    document.getElementById('statLeave').innerText = window.dbEmployees.filter(e => e.status === "إجازة بدون مرتب" || e.status === "منتدب للخارج").length;
+    document.getElementById('statRetired').innerText = window.dbEmployees.filter(e => e.status === "محال للمعاش" || e.status === "متوفى").length;
+  };
+
+  function resetAndRenderEmployees() {
+    empCurrentPage = 1;
+    renderEmployeesTable();
+  }
+
+  window.renderEmployeesTable = function() {
+    window.refreshCounters();
+    const tbody = document.getElementById('employeesTbody');
+    const q = (document.getElementById('empSearchInput')?.value || "").trim();
+    const uFlt = document.getElementById('empUnitFilter')?.value || "";
+    const sFlt = document.getElementById('empStatusFilter')?.value || "";
+
+    const filtered = window.dbEmployees.map((e, origIdx) => ({ e, origIdx })).filter(({ e }) => {
+      if (q && !e.name.includes(q) && !e.nid.includes(q) && !e.unit.includes(q) && !(e.insNo||"").includes(q)) return false;
+      if (uFlt && e.unit !== uFlt) return false;
+      if (sFlt && e.status !== sFlt) return false;
+      return true;
+    });
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / EMP_PAGE_SIZE));
+    if (empCurrentPage > totalPages) empCurrentPage = totalPages;
+    const start = (empCurrentPage - 1) * EMP_PAGE_SIZE;
+    const pageItems = filtered.slice(start, start + EMP_PAGE_SIZE);
+
+    let rowsHtml = "";
+    pageItems.forEach(({ e, origIdx }, idx) => {
+      const b = new Date(e.dob);
+      const retStr = `${b.getFullYear() + 60}-${String(b.getMonth() + 1).padStart(2, '0')}-${String(b.getDate()).padStart(2, '0')}`;
+      rowsHtml += `
+        <tr>
+          <td>${start + idx + 1}</td>
+          <td style="font-family:monospace; font-weight:bold;">${e.nid}</td>
+          <td><span class="emp-link" onclick="openEmployeeModal(${origIdx})">${e.name}</span></td>
+          <td>${e.dob}<br><small>${e.gender}</small></td>
+          <td>تعيين: ${e.hireDate || '-'}<br><small>استلام: ${e.startDate || '-'}</small></td>
+          <td>${e.unit}<br><small>${e.village}</small></td>
+          <td><b>${e.funcGroup || '-'}</b><br><small>${e.subGroup || '-'}</small></td>
+          <td>${e.jobTitle || '-'}</td>
+          <td>${e.qualLevel || '-'}<br><small>${e.spec || ''}</small></td>
+          <td><b>${e.grade}</b><br><small>${e.gradeDate || '-'}</small></td>
+          <td>1: ${e.bonus1 || '-'}<br>2: ${e.bonus2 || '-'}</td>
+          <td>تأميني: ${e.insNo || '-'}<br><small>ملف: ${e.fileNo || '-'}</small></td>
+          <td style="color:${e.disc==='نعم'?'#dc2626':'#059669'}; font-weight:bold;">${e.disc}</td>
+          <td><b>${e.status}</b><br><small>معاش: ${retStr}</small></td>
+          <td>
+            <button class="btn btn-primary" style="padding:3px 7px; font-size:12px;" onclick="openEmployeeModal(${origIdx})">🪪 البطاقة</button>
+            <button class="btn btn-danger" style="padding:3px 7px; font-size:12px;" onclick="if(confirm('حذف الموظف؟')){window.dbEmployees.splice(${origIdx},1);persistAll();renderEmployeesTable();}">🗑️</button>
+          </td>
+        </tr>`;
+    });
+    tbody.innerHTML = rowsHtml;
+
+    document.getElementById('empPagerBar').innerHTML = `
+      <button class="btn btn-primary" ${empCurrentPage<=1?'disabled':''} onclick="empCurrentPage--;renderEmployeesTable()">◀️ الصفحة السابقة</button>
+      <span style="font-weight:bold; color:#1e3a8a;">صفحة ${empCurrentPage} من ${totalPages} (إجمالي النتائج: ${filtered.length})</span>
+      <button class="btn btn-primary" ${empCurrentPage>=totalPages?'disabled':''} onclick="empCurrentPage++;renderEmployeesTable()">الصفحة التالية ▶️</button>
+    `;
+  };
+
+  function renderStatsForms() {
+    const active = window.dbEmployees.filter(e => e.status === "على رأس العمل");
+    const grades = ["مدير عام", "الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة"];
+    const quals = ["عالي", "فوق متوسط", "متوسط", "بدون مؤهل"];
+    document.getElementById('statsFormsGrid').innerHTML = `
+      <div class="stat-box clickable" onclick="openStatFormDetail(1)" style="background:#1e3a8a; text-align:right;"><h4>📊 استمارة (1): القوة والنوع 👆</h4><div class="sub">على رأس العمل: <b>${active.length}</b> | ذكور: <b>${active.filter(e=>e.gender==='ذكر').length}</b> | إناث: <b>${active.filter(e=>e.gender==='أنثى').length}</b><br><u>اضغط لعرض الجدول التفصيلي</u></div></div>
+      <div class="stat-box clickable" onclick="openStatFormDetail(2)" style="background:#0f766e; text-align:right;"><h4>🎖️ استمارة (2): الدرجات المالية 👆</h4><div class="sub">${grades.map(g=>`${g}: <b>${active.filter(e=>e.grade===g).length}</b>`).join(' | ')}<br><u>اضغط لعرض الجدول التفصيلي</u></div></div>
+      <div class="stat-box clickable" onclick="openStatFormDetail(3)" style="background:#b45309; text-align:right;"><h4>🎓 استمارة (3): المؤهلات العلمية 👆</h4><div class="sub">${quals.map(q=>`${q}: <b>${active.filter(e=>e.qualLevel===q).length}</b>`).join(' | ')}<br><u>اضغط لعرض الجدول التفصيلي</u></div></div>
+      <div class="stat-box clickable" onclick="openStatFormDetail(4)" style="background:#3730a3; text-align:right;"><h4>🔄 استمارة (4): الإجازات والندب 👆</h4><div class="sub">إجازة بدون مرتب: <b>${window.dbEmployees.filter(e=>e.status==='إجازة بدون مرتب').length}</b> | منتدب للخارج: <b>${window.dbEmployees.filter(e=>e.status==='منتدب للخارج').length}</b><br><u>اضغط لعرض الكشف</u></div></div>
+      <div class="stat-box clickable" onclick="openStatFormDetail(5)" style="background:#991b1b; text-align:right;"><h4>🌅 استمارة (5): المعاش والوفاة 👆</h4><div class="sub">محال للمعاش: <b>${window.dbEmployees.filter(e=>e.status==='محال للمعاش').length}</b> | متوفى: <b>${window.dbEmployees.filter(e=>e.status==='متوفى').length}</b><br><u>اضغط لعرض الكشف</u></div></div>
+      <div class="stat-box clickable" onclick="openStatFormDetail(6)" style="background:#065f46; text-align:right;"><h4>⚖️ استمارة (6): موانع الترقية 👆</h4><div class="sub">محالون للمحكمة التأديبية: <b>${active.filter(e=>e.disc==='نعم').length}</b><br><u>اضغط لعرض الكشف</u></div></div>
+    `;
+  }
+
+  function openStatFormDetail(num) {
+    const box = document.getElementById('statFormDetailBox');
+    const refDate = document.getElementById('statsDateInput').value || new Date().toISOString().split('T')[0];
+    const active = window.dbEmployees.filter(e => e.status === "على رأس العمل");
+    let title = "", tableHtml = "";
+
+    if (num === 1) {
+      title = `استمارة (1): توزيع القوة الفعلية حسب جهة العمل والنوع حتى تاريخ ${refDate}`;
+      const units = [...new Set(active.map(e => e.unit))];
+      tableHtml = `<table><thead><tr><th>جهة العمل / الوحدة</th><th>ذكور</th><th>إناث</th><th>الإجمالي</th></tr></thead><tbody>` +
+        units.map(u => {
+          const m = active.filter(e => e.unit === u && e.gender === "ذكر").length;
+          const f = active.filter(e => e.unit === u && e.gender === "أنثى").length;
+          return `<tr><td><b>${u}</b></td><td>${m}</td><td>${f}</td><td><b>${m + f}</b></td></tr>`;
+        }).join('') + `</tbody></table>`;
+    } else if (num === 2) {
+      title = `استمارة (2): توزيع العاملين حسب الدرجات المالية حتى تاريخ ${refDate}`;
+      const grades = ["مدير عام", "الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة"];
+      tableHtml = `<table><thead><tr><th>الدرجة المالية</th><th>ذكور</th><th>إناث</th><th>الإجمالي</th></tr></thead><tbody>` +
+        grades.map(g => {
+          const m = active.filter(e => e.grade === g && e.gender === "ذكر").length;
+          const f = active.filter(e => e.grade === g && e.gender === "أنثى").length;
+          return `<tr><td><b>${g}</b></td><td>${m}</td><td>${f}</td><td><b>${m + f}</b></td></tr>`;
+        }).join('') + `</tbody></table>`;
+    } else if (num === 3) {
+      title = `استمارة (3): توزيع العاملين حسب المؤهلات العلمية حتى تاريخ ${refDate}`;
+      const quals = ["عالي", "فوق متوسط", "متوسط", "بدون مؤهل"];
+      tableHtml = `<table><thead><tr><th>المستوى التعليمي</th><th>ذكور</th><th>إناث</th><th>الإجمالي</th></tr></thead><tbody>` +
+        quals.map(q => {
+          const m = active.filter(e => e.qualLevel === q && e.gender === "ذكر").length;
+          const f = active.filter(e => e.qualLevel === q && e.gender === "أنثى").length;
+          return `<tr><td><b>${q}</b></td><td>${m}</td><td>${f}</td><td><b>${m + f}</b></td></tr>`;
+        }).join('') + `</tbody></table>`;
+    } else if (num === 4) {
+      title = `استمارة (4): كشف الإجازات الخاصة بدون مرتب والمنتدبين للخارج`;
+      const list = window.dbEmployees.filter(e => e.status === "إجازة بدون مرتب" || e.status === "منتدب للخارج");
+      tableHtml = `<table><thead><tr><th>م</th><th>الاسم</th><th>الرقم القومي</th><th>جهة العمل</th><th>الحالة</th></tr></thead><tbody>` +
+        (list.length ? list.map((e, i) => `<tr><td>${i+1}</td><td>${e.name}</td><td>${e.nid}</td><td>${e.unit}</td><td><b>${e.status}</b></td></tr>`).join('') : `<tr><td colspan="5">لا توجد حالات مسجلة حالياً</td></tr>`) + `</tbody></table>`;
+    } else if (num === 5) {
+      title = `استمارة (5): كشف المحالين للمعاش وحالات الوفاة`;
+      const list = window.dbEmployees.filter(e => e.status === "محال للمعاش" || e.status === "متوفى");
+      tableHtml = `<table><thead><tr><th>م</th><th>الاسم</th><th>الرقم القومي</th><th>تاريخ الميلاد</th><th>الحالة</th></tr></thead><tbody>` +
+        (list.length ? list.map((e, i) => `<tr><td>${i+1}</td><td>${e.name}</td><td>${e.nid}</td><td>${e.dob}</td><td><b>${e.status}</b></td></tr>`).join('') : `<tr><td colspan="5">لا توجد حالات مسجلة حالياً</td></tr>`) + `</tbody></table>`;
+    } else if (num === 6) {
+      title = `استمارة (6): كشف المحالين للمحكمة التأديبية (موانع الترقية)`;
+      const list = active.filter(e => e.disc === "نعم");
+      tableHtml = `<table><thead><tr><th>م</th><th>الاسم</th><th>الرقم القومي</th><th>الدرجة</th><th>جهة العمل</th></tr></thead><tbody>` +
+        (list.length ? list.map((e, i) => `<tr><td>${i+1}</td><td>${e.name}</td><td>${e.nid}</td><td>${e.grade}</td><td>${e.unit}</td></tr>`).join('') : `<tr><td colspan="5">لا يوجد موظفون محالون للمحكمة التأديبية حالياً</td></tr>`) + `</tbody></table>`;
+    }
+
+    box.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+        <h3 style="margin:0; color:#065f46;">${title}</h3>
+        <div>
+          <button class="btn btn-primary" onclick="window.print()">🖨️ طباعة الاستمارة</button>
+          <button class="btn btn-danger" onclick="document.getElementById('statFormDetailBox').style.display='none'">✖ إغلاق</button>
+        </div>
+      </div>
+      ${tableHtml}
+    `;
+    box.style.display = 'block';
+    box.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function runCrossFilter() {
+    const q = document.getElementById('fltQual').value;
+    const fg = document.getElementById('fltFuncGroup').value;
+    const g = document.getElementById('fltGrade').value;
+    const u = document.getElementById('fltUnit').value;
+    const d = document.getElementById('fltDisc').value;
+    const tbody = document.getElementById('crossFilterTbody');
+    let html = "";
+    window.dbEmployees.forEach(e => {
+      if (q && e.qualLevel !== q) return;
+      if (fg && e.funcGroup !== fg) return;
+      if (g && e.grade !== g) return;
+      if (u && e.unit !== u) return;
+      if (d && e.disc !== d) return;
+      html += `<tr><td>${e.nid}</td><td>${e.name}</td><td>${e.qualLevel}</td><td>${e.funcGroup||'-'} (${e.subGroup||'-'})</td><td>${e.grade}</td><td>${e.unit}</td><td>${e.disc}</td><td>${e.status}</td></tr>`;
+    });
+    tbody.innerHTML = html;
+  }
+
+  function addSubRecord() {
+    const emp = document.getElementById('subEmpInput').value.trim();
+    const decNo = document.getElementById('subDecNoInput').value.trim();
+    const decDate = document.getElementById('subDecDateInput').value;
+    const note = document.getElementById('subNoteInput').value.trim();
+    if (!emp) { alert("يرجى كتابة اسم الموظف."); return; }
+    if (!window.dbSubs[activeSubTitle]) window.dbSubs[activeSubTitle] = [];
+    window.dbSubs[activeSubTitle].push({ emp, decNo, decDate, note });
+    persistAll();
+    document.getElementById('subEmpInput').value = "";
+    document.getElementById('subNoteInput').value = "";
+    renderSubRecords();
+  }
+
+  function renderSubRecords() {
+    const tbody = document.getElementById('subTbody');
+    tbody.innerHTML = "";
+    (window.dbSubs[activeSubTitle] || []).forEach((r, i) => {
+      tbody.innerHTML += `<tr><td>${i+1}</td><td>${r.emp}</td><td>${r.decNo||'-'}</td><td>${r.decDate||'-'}</td><td>${r.note||'-'}</td><td><button class="btn btn-danger" style="padding:2px 7px;" onclick="window.dbSubs[activeSubTitle].splice(${i},1);persistAll();renderSubRecords();">✖</button></td></tr>`;
+    });
+  }
+
+  function addArchiveItem() {
+    const box = document.getElementById('archBoxNo').value.trim();
+    const subj = document.getElementById('archSubject').value.trim();
+    const type = document.getElementById('archType').value;
+    const dt = document.getElementById('archDate').value;
+    if (!subj) { alert("يرجى كتابة اسم الموظف أو الموضوع."); return; }
+    window.dbArchive.push({ box, subj, type, dt });
+    persistAll();
+    renderArchiveTable();
+  }
+
+  function renderArchiveTable() {
+    const tbody = document.getElementById('archiveTbody');
+    tbody.innerHTML = "";
+    window.dbArchive.forEach((a, i) => {
+      tbody.innerHTML += `<tr><td>${i+1}</td><td>${a.box||'-'}</td><td>${a.subj}</td><td>${a.type}</td><td>${a.dt||'-'}</td><td><button class="btn btn-danger" style="padding:2px 7px;" onclick="window.dbArchive.splice(${i},1);persistAll();renderArchiveTable();">✖</button></td></tr>`;
+    });
+  }
+
+  function processAccessPaste() {
+    const lines = document.getElementById('pasteBox').value.trim().split('\n');
+    let okCount = 0, errs = [];
+    lines.forEach((line, idx) => {
+      const cols = line.split('\t').map(x => x.trim());
+      if (cols.length < 2) return;
+      const [nid, name, unit, qualLevel, grade, gradeDate, hireDate, startDate, funcGroup, subGroup, jobTitle, insNo] = cols;
+      const res = checkNID(nid);
+      if (!res.ok) { errs.push(`سطر ${idx+1} (${name || nid}): ${res.err}`); return; }
+      if (window.dbEmployees.some(e => e.nid === nid)) { errs.push(`سطر ${idx+1} (${name}): مكرر`); return; }
+      const b = new Date(res.dob);
+      const isRet = new Date() >= new Date(b.getFullYear() + 60, b.getMonth(), b.getDate());
+      window.dbEmployees.push({
+        nid, name, dob: res.dob, gender: res.gender, birthGov: res.gov,
+        hireDate: normalizeDateStr(hireDate), startDate: normalizeDateStr(startDate || hireDate),
+        center: "أبو المطامير", unit: unit || "ديوان عام المركز", village: "بندر أبو المطامير",
+        funcGroup: funcGroup || "التخصصية", subGroup: subGroup || "تنمية إدارية", jobTitle: jobTitle || "",
+        insNo: insNo || "", fileNo: "",
+        qualLevel: qualLevel || "عالي", uni: "جامعة الإسكندرية", faculty: "كلية التجارة", spec: "",
+        grade: grade || "الثالثة", gradeDate: normalizeDateStr(gradeDate),
+        bonus1: "", bonus2: "", disc: "لا", status: isRet ? "محال للمعاش" : "على رأس العمل",
+        infoCenter: "لا", higherQual: "لا", specialNeeds: "لا", customFields: {}
+      });
+      okCount++;
+    });
+    persistAll();
+    document.getElementById('pasteFeedback').innerHTML = `✅ تم استيراد <b>${okCount}</b> سجل بنجاح ومزامنتها مع السحابة.` + (errs.length ? `<br><span style="color:#dc2626;">⚠️ تم رفض:<br>${errs.join('<br>')}</span>` : "");
+  }
+
+  function exportToExcel() {
+    let csv = "\uFEFFالرقم القومي,الاسم,تاريخ الميلاد,النوع,محافظة الميلاد,تاريخ التعيين,تاريخ استلام العمل,الوحدة,القرية,المجموعة الوظيفية,المجموعة النوعية,المسمى الوظيفي,الرقم التأميني,المؤهل,الدرجة الحالية,تاريخ الدرجة,محال للتأديبية,مراكز المعلومات,مؤهل أعلى أثناء الخدمة,ذوي الهمم,الحالة\n";
+    window.dbEmployees.forEach(e => {
+      csv += `"${e.nid}","${e.name}","${e.dob}","${e.gender}","${e.birthGov}","${e.hireDate||''}","${e.startDate||''}","${e.unit}","${e.village}","${e.funcGroup||''}","${e.subGroup||''}","${e.jobTitle||''}","${e.insNo||''}","${e.qualLevel}","${e.grade}","${e.gradeDate||''}","${e.disc}","${e.infoCenter||'لا'}","${e.higherQual||'لا'}","${e.specialNeeds||'لا'}","${e.status}"\n`;
+    });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+    a.download = "HR_AbuAlMatamir_Cloud.csv";
+    a.click();
+  }
+
+  window.onload = function() {
+    updateLiveClock();
+    const savedPhoto = localStorage.getItem('hr_owner_photo');
+    if (savedPhoto) document.getElementById('ownerPhotoDisplay').innerHTML = `<img src="${savedPhoto}" alt="صورة المالك">`;
+    window.refreshCounters();
+  };
+</script>
+</body>
+</html>
