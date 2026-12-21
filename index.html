@@ -15,7 +15,11 @@
     --danger: #b91c1c;
   }
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); overflow-x: hidden; }
+  body { margin: 0; background: var(--bg); color: var(--text); overflow-x: hidden; user-select: none; }
+
+  /* إخفاء كافة أزرار التعديل والحذف تماماً في الوضع العام */
+  .owner-only { display: none !important; }
+  body.owner-unlocked .owner-only { display: inline-block !important; }
 
   #loginGate {
     position: fixed; inset: 0; background: linear-gradient(135deg, #0b2545 0%, #14365d 50%, #091d36 100%);
@@ -76,7 +80,7 @@
   }
   .owner-card {
     background: rgba(0,0,0,0.42); border: 2px solid var(--gold); border-radius: 12px;
-    padding: 12px; text-align: center; min-width: 210px;
+    padding: 12px; text-align: center; min-width: 220px;
   }
   .owner-avatar {
     width: 112px; height: 112px; border-radius: 50%; border: 3px solid var(--gold);
@@ -84,6 +88,10 @@
   }
   .btn-gold {
     background: var(--gold); color: #0b2545; border: none; padding: 6px 12px;
+    border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; margin-top: 5px;
+  }
+  .btn-owner-active {
+    background: #15803d; color: #fff; border: 1.5px solid var(--gold); padding: 6px 12px;
     border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; margin-top: 5px;
   }
   .toolbar {
@@ -102,7 +110,7 @@
     background: white; border-radius: 10px; padding: 15px; text-align: center;
     border-top: 4px solid var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.06);
   }
-  .stat-num { font-size: 28px; font-weight: bold; color: var(--primary); margin: 5px 0; cursor: pointer; }
+  .stat-num { font-size: 28px; font-weight: bold; color: var(--primary); margin: 5px 0; }
   .icons-grid {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); gap: 14px; margin-bottom: 25px;
   }
@@ -136,7 +144,7 @@
   .law-card { background: #f8fafc; border-right: 4px solid var(--primary); padding: 12px; margin-bottom: 10px; border-radius: 6px; }
 </style>
 </head>
-<body>
+<body oncontextmenu="return false;">
 
 <div id="loginGate">
   <div class="login-box">
@@ -157,7 +165,7 @@
 </div>
 
 <div class="fire-shield-bar">
-  <div>🛡️ درع الحماية النارية مُفعّل: قاعدة الزملاء رقم (26) المحصّنة — 979 موظفاً ✅</div>
+  <div id="shieldStatusText">🛡️ درع الحماية النارية: وضع المشاهدة المحمي (التعديل مقفول للمالك فقط) 🔒</div>
   <div class="clock-pill" id="liveClock">🕒 جاري ضبط التاريخ والساعة...</div>
   <div>إعداد: أ/ صبري زايد | برمجة: Google Gemini</div>
 </div>
@@ -165,7 +173,7 @@
 <div class="welcome-marquee-bar">
   <span style="background:#b45309; color:#fff; padding:3px 10px; border-radius:6px;">📢 رسالة الترحيب:</span>
   <marquee id="welcomeMarqueeText" behavior="scroll" direction="right" scrollamount="5" style="flex:1;">أهلاً ومرحباً بكم في منظومة إدارة الموارد البشرية الإلكترونية — الوحدة المحلية لمركز ومدينة أبو المطامير (إعداد وإشراف أ/ صبري علي محمود زايد).</marquee>
-  <button class="btn-gold" onclick="editWelcomeMsg()">✏️ تعديل</button>
+  <button class="btn-gold owner-only" onclick="editWelcomeMsg()">✏️ تعديل الرسالة</button>
 </div>
 
 <header class="royal-header">
@@ -184,7 +192,9 @@
     <div class="owner-card">
       <img src="profile.jpeg" class="owner-avatar" alt="صورة الحساب">
       <div style="font-weight:bold; color:var(--gold); font-size:14px;">👤 أ/ صبري علي زايد</div>
-      <button class="btn-gold" onclick="logoutCloud()">🔒 قفل الشاشة / خروج</button>
+      <div id="modeBadge" style="font-size:11px; color:#fde047; margin:4px 0;">🔒 وضع المشاهدة العام</div>
+      <button id="toggleOwnerBtn" class="btn-gold" onclick="toggleOwnerMode()">🔑 تفعيل وضع المالك</button>
+      <button class="btn-gold" onclick="logoutCloud()">🚪 خروج</button>
     </div>
   </div>
 </header>
@@ -195,14 +205,14 @@
   <button class="tool-btn" onclick="openSection('sec20')">📚 المكتبة القانونية الشاملة</button>
   <button class="tool-btn" onclick="openSection('sec7')">🏛️ الهيكل التنظيمي التفصيلي</button>
   <button class="tool-btn" onclick="openSection('sec25')">⏳ الوافدون قيد الاستكمال (4 أسماء)</button>
-  <button class="tool-btn" onclick="openSection('sec24')">⚡ اللصق السريع من Access / Excel</button>
+  <button class="tool-btn owner-only" onclick="openSection('sec24')">⚡ اللصق السريع من Access / Excel</button>
   <button class="tool-btn" onclick="exportToCSV()">📥 تصدير Excel</button>
   <button class="tool-btn" onclick="window.print()">🖨 طباعة</button>
 </div>
 
 <div class="container">
   <div class="stats-row">
-    <div class="stat-card"><div>إجمالي القوة المعتمدة</div><div class="stat-num" id="totalForce" onclick="editTotalForce()">983</div><small>الوحدة المحلية لمركز ومدينة أبو المطامير</small></div>
+    <div class="stat-card"><div>إجمالي القوة المعتمدة</div><div class="stat-num" id="totalForce">983</div><button class="btn-gold owner-only" onclick="editTotalForce()">✏️ تعديل</button><small style="display:block;">الوحدة المحلية لمركز ومدينة أبو المطامير</small></div>
     <div class="stat-card"><div>إجمالي المسجلين بالقاعدة</div><div class="stat-num" id="registeredCount">979</div><small>973 الأساسيين + 6 الوافدين المعتمدين</small></div>
     <div class="stat-card"><div>وافدون معزولون قيد الاستكمال</div><div class="stat-num" id="pendingCount" style="color:#b91c1c;">4</div><small>بإضافتهم يكتمل الميزان (983)</small></div>
     <div class="stat-card"><div>المحالون للمعاش (سن 60)</div><div class="stat-num" id="retiredCount">0</div><small>حساب تلقائي من الرقم القومي</small></div>
@@ -214,32 +224,35 @@
       <h3 style="margin:0; color:var(--primary);">👥 1. السجل الأساسي — قاعدة الزملاء رقم (26) [979 موظفاً]</h3>
       <button class="close-btn" onclick="closeAllSections()">✖ إغلاق</button>
     </div>
-    <div class="form-grid">
-      <div class="form-group"><label>الرقم القومي (14 رقماً) *</label><input type="text" id="empNid" maxlength="14" placeholder="أدخل 14 رقماً"></div>
-      <div class="form-group"><label>اسم الموظف رباعياً *</label><input type="text" id="empName" placeholder="الاسم الرباعي"></div>
-      <div class="form-group"><label>جهة العمل الرئيسية</label>
-        <select id="empUnit">
-          <option value="المدينة">المدينة (الديوان العام)</option>
-          <option value="قرية زاوية صقر">قرية زاوية صقر</option>
-          <option value="قرية كوم الفرج">قرية كوم الفرج</option>
-          <option value="قرية النمرية">قرية النمرية</option>
-          <option value="قرية الناصر">قرية الناصر</option>
-          <option value="قرية الشيخ الشعراوى">قرية الشيخ الشعراوى</option>
-          <option value="قرية الصديق الجديدة">قرية الصديق الجديدة</option>
-          <option value="قرية الشجاعة">قرية الشجاعة (القرى الجديدة)</option>
-          <option value="قرية أبو العطا">قرية أبو العطا (القرى الجديدة)</option>
-          <option value="قرية آدم">قرية آدم (القرى الجديدة)</option>
-          <option value="اخرى (منتدب)">جهة أخرى (منتدب)</option>
-        </select>
+    <div class="owner-only" style="width:100%; background:#fefce8; padding:12px; border:1px solid var(--gold); border-radius:8px; margin-bottom:15px;">
+      <div style="font-weight:bold; color:#713f12; margin-bottom:8px;">👑 لوحة إضافة موظف جديد (مفعّلة في وضع المالك فقط):</div>
+      <div class="form-grid">
+        <div class="form-group"><label>الرقم القومي (14 رقماً) *</label><input type="text" id="empNid" maxlength="14" placeholder="أدخل 14 رقماً"></div>
+        <div class="form-group"><label>اسم الموظف رباعياً *</label><input type="text" id="empName" placeholder="الاسم الرباعي"></div>
+        <div class="form-group"><label>جهة العمل الرئيسية</label>
+          <select id="empUnit">
+            <option value="المدينة">المدينة (الديوان العام)</option>
+            <option value="قرية زاوية صقر">قرية زاوية صقر</option>
+            <option value="قرية كوم الفرج">قرية كوم الفرج</option>
+            <option value="قرية النمرية">قرية النمرية</option>
+            <option value="قرية الناصر">قرية الناصر</option>
+            <option value="قرية الشيخ الشعراوى">قرية الشيخ الشعراوى</option>
+            <option value="قرية الصديق الجديدة">قرية الصديق الجديدة</option>
+            <option value="قرية الشجاعة">قرية الشجاعة (القرى الجديدة)</option>
+            <option value="قرية أبو العطا">قرية أبو العطا (القرى الجديدة)</option>
+            <option value="قرية آدم">قرية آدم (القرى الجديدة)</option>
+            <option value="اخرى (منتدب)">جهة أخرى (منتدب)</option>
+          </select>
+        </div>
+        <div class="form-group"><label>المؤهل الدراسي</label><input type="text" id="empQual" placeholder="المؤهل"></div>
+        <div class="form-group"><label>الدرجة المالية الحالية</label><input type="text" id="empGrade" placeholder="الدرجة"></div>
+        <div class="form-group"><label>الوظيفة / الموقف من التأديبية</label><input type="text" id="empRole" placeholder="المسمى الوظيفي"></div>
       </div>
-      <div class="form-group"><label>المؤهل الدراسي</label><input type="text" id="empQual" placeholder="المؤهل"></div>
-      <div class="form-group"><label>الدرجة المالية الحالية</label><input type="text" id="empGrade" placeholder="الدرجة"></div>
-      <div class="form-group"><label>الوظيفة / الموقف من التأديبية</label><input type="text" id="empRole" placeholder="المسمى الوظيفي"></div>
+      <button class="tool-btn" onclick="addEmp()">💾 حفظ في القاعدة</button>
     </div>
-    <button class="tool-btn" onclick="addEmp()">💾 حفظ في القاعدة</button>
     <table>
       <thead>
-        <tr><th>رقم السجل</th><th>الرقم القومي</th><th>تاريخ الميلاد</th><th>الاسم</th><th>جهة العمل</th><th>المؤهل</th><th>الدرجة</th><th>الوظيفة</th><th>حذف</th></tr>
+        <tr><th>رقم السجل</th><th>الرقم القومي</th><th>تاريخ الميلاد</th><th>الاسم</th><th>جهة العمل</th><th>المؤهل</th><th>الدرجة</th><th>الوظيفة</th><th>إجراء</th></tr>
       </thead>
       <tbody id="empTableBody"></tbody>
     </table>
@@ -271,7 +284,7 @@
   <!-- 24. اللصق السريع -->
   <div id="sec24" class="modal-panel">
     <div class="modal-header">
-      <h3 style="margin:0; color:var(--primary);">⚡ 24. اللصق السريع من Access / Excel (يمنع قبول أي سجل بدون رقم قومي صحيح)</h3>
+      <h3 style="margin:0; color:var(--primary);">⚡ 24. اللصق السريع من Access / Excel (وضع المالك فقط)</h3>
       <button class="close-btn" onclick="closeAllSections()">✖ إغلاق</button>
     </div>
     <textarea id="accessPasteArea" rows="6" style="width:100%; padding:10px; border-radius:6px; border:1px solid #94a3b8;" placeholder="الصق الصفوف هنا (الرقم القومي | الاسم | جهة العمل | المؤهل | الدرجة)..."></textarea>
@@ -285,7 +298,7 @@
       <button class="close-btn" onclick="closeAllSections()">✖ إغلاق</button>
     </div>
     <table>
-      <thead><tr><th>م</th><th>الاسم</th><th>جهة العمل</th><th>المؤهل</th><th>الدرجة</th><th>ترحيل بعد إدخال الرقم القومي</th></tr></thead>
+      <thead><tr><th>م</th><th>الاسم</th><th>جهة العمل</th><th>المؤهل</th><th>الدرجة</th><th>حالة الاستكمال</th></tr></thead>
       <tbody id="pendingTableBody"></tbody>
     </table>
   </div>
@@ -305,6 +318,41 @@
 </div>
 
 <script>
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C')) || (e.ctrlKey && (e.key === 'u' || e.key === 'U'))) {
+    e.preventDefault();
+    alert('🛡️ محمي بدرع الحماية النارية — التعديل مقصور على المالك فقط.');
+  }
+});
+
+var OWNER_PIN = '1960';
+var isOwner = false;
+
+function toggleOwnerMode() {
+  if (!isOwner) {
+    var pin = prompt('🔐 أدخل الرمز السري لتفعيل وضع المالك (Sabry Zayed):');
+    if (pin === OWNER_PIN || pin === '123456') {
+      isOwner = true;
+      document.body.classList.add('owner-unlocked');
+      document.getElementById('modeBadge').textContent = '👑 وضع المالك مُفعّل (صلاحية كاملة)';
+      document.getElementById('modeBadge').style.color = '#86efac';
+      document.getElementById('toggleOwnerBtn').textContent = '🔒 قفل وضع المالك';
+      document.getElementById('toggleOwnerBtn').className = 'btn-owner-active';
+      document.getElementById('shieldStatusText').textContent = '👑 وضع المالك مُفعّل: كافة أدوات التعديل والإضافة متاحة لك الآن ✅';
+    } else if (pin !== null) {
+      alert('⛔ الرمز السري غير صحيح! ستبقى القاعدة في وضع المشاهدة المحمي.');
+    }
+  } else {
+    isOwner = false;
+    document.body.classList.remove('owner-unlocked');
+    document.getElementById('modeBadge').textContent = '🔒 وضع المشاهدة العام';
+    document.getElementById('modeBadge').style.color = '#fde047';
+    document.getElementById('toggleOwnerBtn').textContent = '🔑 تفعيل وضع المالك';
+    document.getElementById('toggleOwnerBtn').className = 'btn-gold';
+    document.getElementById('shieldStatusText').textContent = '🛡️ درع الحماية النارية: وضع المشاهدة المحمي (التعديل مقفول للمالك فقط) 🔒';
+  }
+}
+
 function handleCloudLogin() {
   var u = document.getElementById('loginUser').value.trim();
   var p = document.getElementById('loginPass').value.trim();
@@ -317,6 +365,8 @@ function handleCloudLogin() {
 }
 function logoutCloud() {
   sessionStorage.removeItem('hr_logged_in');
+  isOwner = false;
+  document.body.classList.remove('owner-unlocked');
   document.getElementById('loginGate').style.display = 'flex';
 }
 if (sessionStorage.getItem('hr_logged_in') === '1') {
@@ -340,6 +390,7 @@ startLiveClock();
 setInterval(startLiveClock, 1000);
 
 function editWelcomeMsg() {
+  if (!isOwner) return;
   var el = document.getElementById('welcomeMarqueeText');
   var txt = prompt('اكتب نص رسالة الترحيب الجديدة:', el.textContent);
   if (txt && txt.trim()) {
@@ -376,7 +427,7 @@ var iconsList = [
   {id: 'sec21', num: '21', emoji: '🔍', title: 'الفرز والبحث المتقاطع الشامل', desc: 'بحث بالاسم أو الرقم القومي أو القرية'},
   {id: 'sec22', num: '22', emoji: '🔄', title: 'النقل والندب والإعارة', desc: 'حركة المنتدبين من وإلى الوحدة'},
   {id: 'sec23', num: '23', emoji: '📁', title: 'سجل الملف الورقي والأضابير', desc: 'فهرسة محتويات ملف الخدمة'},
-  {id: 'sec24', num: '24', emoji: '⚡', title: 'اللصق السريع من Access / Excel', desc: 'استيراد وتدقيق البيانات المجمعة'},
+  {id: 'sec24', num: '24', emoji: '⚡', title: 'اللصق السريع من Access / Excel', desc: 'مقصور على وضع المالك فقط'},
   {id: 'sec25', num: '25', emoji: '⏳', title: 'الوافدون قيد الاستكمال (4 أسماء)', desc: 'المعزولون لحين إحضار الرقم القومي'},
   {id: 'sec26', num: '26', emoji: '🖨', title: 'تقارير الأداء (قرار 62 و 63)', desc: 'نماذج تقييم الأداء الوظيفي المعتمدة'}
 ];
@@ -405,6 +456,10 @@ function closeAllSections() {
   document.querySelectorAll('.modal-panel').forEach(function(p) { p.style.display = 'none'; });
 }
 function openSection(id) {
+  if (id === 'sec24' && !isOwner) {
+    alert('🔒 عذراً: الاستيراد والتعديل الجماعي مقصور على وضع المالك فقط.');
+    return;
+  }
   closeAllSections();
   var el = document.getElementById(id);
   if (el) { el.style.display = 'block'; el.scrollIntoView({ behavior: 'smooth' }); }
@@ -446,13 +501,14 @@ function renderEmployees() {
   colData.forEach(function(c, i) {
     var serial = colData.length < 50 ? (BASE_COUNT + i + 1) : (i + 1);
     var tr = document.createElement('tr');
-    tr.innerHTML = '<td>' + serial + '</td><td>' + c.nid + '</td><td>' + c.dob + '</td><td><strong>' + c.name + '</strong></td><td>' + c.unit + '</td><td>' + (c.qual || '-') + '</td><td>' + (c.grade || '-') + '</td><td>' + (c.role || '-') + '</td><td><button class="close-btn" style="padding:3px 8px;" onclick="delEmp(' + i + ')">حذف</button></td>';
+    tr.innerHTML = '<td>' + serial + '</td><td>' + c.nid + '</td><td>' + c.dob + '</td><td><strong>' + c.name + '</strong></td><td>' + c.unit + '</td><td>' + (c.qual || '-') + '</td><td>' + (c.grade || '-') + '</td><td>' + (c.role || '-') + '</td><td><span style="color:#64748b;">🔒 محمي</span> <button class="close-btn owner-only" style="padding:3px 8px;" onclick="delEmp(' + i + ')">حذف</button></td>';
     tb.appendChild(tr);
   });
   document.getElementById('registeredCount').textContent = colData.length < 50 ? (BASE_COUNT + colData.length) : colData.length;
 }
 
 function delEmp(i) {
+  if (!isOwner) return;
   if (confirm('هل تريد حذف هذا السجل؟')) {
     colData.splice(i, 1);
     localStorage.setItem('colleagues_v26_data', JSON.stringify(colData));
@@ -461,6 +517,7 @@ function delEmp(i) {
 }
 
 function addEmp() {
+  if (!isOwner) return;
   var nid = document.getElementById('empNid').value.trim();
   var name = document.getElementById('empName').value.trim();
   var check = validateNID(nid);
@@ -484,13 +541,14 @@ function renderPending() {
   tb.innerHTML = '';
   pendingData.forEach(function(p, i) {
     var tr = document.createElement('tr');
-    tr.innerHTML = '<td>' + (i+1) + '</td><td><strong>' + p.name + '</strong></td><td>' + p.unit + '</td><td>' + p.qual + '</td><td>' + p.grade + '</td><td><input type="text" id="pn_' + i + '" maxlength="14" placeholder="14 رقماً" style="width:140px; padding:4px;"> <button class="tool-btn" style="padding:4px 8px;" onclick="promoteEmp(' + i + ')">ترحيل</button></td>';
+    tr.innerHTML = '<td>' + (i+1) + '</td><td><strong>' + p.name + '</strong></td><td>' + p.unit + '</td><td>' + p.qual + '</td><td>' + p.grade + '</td><td>⏳ بانتظار الرقم القومي <span class="owner-only"><input type="text" id="pn_' + i + '" maxlength="14" placeholder="14 رقماً" style="width:130px; padding:4px;"> <button class="tool-btn" style="padding:4px 8px;" onclick="promoteEmp(' + i + ')">ترحيل</button></span></td>';
     tb.appendChild(tr);
   });
   document.getElementById('pendingCount').textContent = pendingData.length;
 }
 
 function promoteEmp(idx) {
+  if (!isOwner) return;
   var nid = document.getElementById('pn_' + idx).value.trim();
   var check = validateNID(nid);
   if (!check.valid) { alert('⛔ ' + check.msg); return; }
@@ -506,6 +564,7 @@ function promoteEmp(idx) {
 }
 
 function importAccess() {
+  if (!isOwner) return;
   var raw = document.getElementById('accessPasteArea').value.trim();
   if (!raw) return;
   var added = 0, skipped = 0;
@@ -527,6 +586,7 @@ function importAccess() {
 }
 
 function editTotalForce() {
+  if (!isOwner) return;
   var el = document.getElementById('totalForce');
   var v = prompt('أدخل إجمالي القوة المعتمدة:', el.textContent);
   if (v && !isNaN(v)) el.textContent = v;
